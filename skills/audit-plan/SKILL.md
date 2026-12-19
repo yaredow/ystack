@@ -1,0 +1,34 @@
+---
+name: audit-plan
+description: Audit a feature for fatal flaws or break a large feature into ordered, token-efficient milestones sized for fresh-chat execution.
+---
+
+# Audit & Plan
+
+Use for feature flaw audits, substantial changes, or work spanning multiple fresh chats.
+
+## Steps
+
+1. **Scope reads strictly:** Inspect only files, contracts, and tests directly tied to the feature. Grep `docs/SOLUTIONS.md` for relevant keywords; do not read it in full.
+2. **If auditing for flaws, hunt ruthlessly before planning:**
+   - Missing or wrong authz/tenant isolation, validation, and data-integrity invariants.
+   - Contract drift across client/server/mobile/database layers.
+   - Race conditions, duplicate submissions, partial failures, offline/retry/timeout behavior.
+   - Missing UI states (loading, empty, error, permission denied) and platform edge cases.
+   - Back each finding with exact file/line or reproduction evidence. Separate **confirmed defect** from **hypothesis**.
+3. **Ask one question at a time** only for genuine product or trade-off decisions that block planning.
+4. **Slice into fresh-chat milestones (`docs/plans/<initiative>.md`):**
+   - Copy `templates/PLAN.md`. Order milestones by dependency and risk (fix data/security/contract faults first).
+   - Size each milestone to fit cleanly in **one focused session and one branch/diff**.
+   - Every milestone must list:
+     - **Paths:** exact directories/files it may touch (stops monorepo sprawl).
+     - **Tasks:** short concrete bullets.
+     - **Exit check:** executable test/build/runtime command or observable proof—never "verify it works."
+5. **Print handoff prompts:** One line per milestone: `Implement <initiative> M1`, `Implement <initiative> M2`, etc.
+6. **Link the active plan** under `Active plans` in `docs/PRODUCT.md`.
+
+## Guardrails
+
+- Stop at the plan unless the owner explicitly authorizes implementation.
+- Flag high-risk changes (auth, billing, migrations, public contracts, prod infra) as requiring explicit owner sign-off.
+- Keep the plan file compact—target under ~100 lines total.

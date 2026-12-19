@@ -1,23 +1,31 @@
-# Project agent guide
+# Agent rules
 
-Read the [project map](docs/README.md), [current behavior](docs/product/PRODUCT.md), [roadmap](docs/ROADMAP.md) and [working guide](docs/product/workflow.md). Follow the owner's latest request. Inspect local instructions, the branch, pending changes and relevant source before editing. Preserve unrelated work.
+Read only what the current task touches. Never scan unrelated packages or load whole logs—use targeted search and line ranges.
 
-## Handle the request
+## Route by request
 
-- Choose the smallest useful planning path automatically. Explain the choice briefly and adjust if the evidence changes.
-- A plain bug report authorizes investigation and a confirmed, narrow, reversible, low-risk correction with settled behavior and a concrete check. Record the report, fix, test and update the evidence. For wider work, discuss the proposed scope before implementation.
-- Respect explicit limits. Read-only means no edits. Log, investigate and plan requests stop at the requested outcome.
-- Explore feature suggestions with the owner. Record conclusions, significant alternatives and open choices. Approval of a rule alone leaves implementation pending.
-- Follow a named initiative to its [checkpoint](docs/product/workflow.md#resume-in-a-new-chat). “Implement” authorizes the requested scope. “Resume” continues the recorded authorization. Avoid asking the owner to repeat decisions already in the repository.
-- Handle routine research, engineering, tests and documentation. The owner decides priorities, product behavior, major architecture, new designs and release. Continue independent authorized work while a decision is pending.
-- Protect private information and credentials. Keep fixes, checks and relevant documentation together. Verify the result before checking off work. Report the outcome, remaining limitations and next action briefly.
+| Request | Load |
+| --- | --- |
+| Simple bug or UI tweak (clear cause, low risk) | Only target files + package `AGENTS.md` if present. Fix, verify, stop. |
+| New project or client brief | `skills/scope/SKILL.md` |
+| Audit a feature or plan multi-session work | `skills/audit-plan/SKILL.md` |
+| "Implement `<initiative>` M`<n>`" / "Resume `<initiative>`" | `skills/milestone/SKILL.md` + checkpoint & active milestone only |
+| Design system, tokens, UI polish or audit | `skills/design-system/SKILL.md` + `docs/DESIGN.md` |
+| Deployment, CI/CD, infra, security or store ship | `skills/infra-ship/SKILL.md` |
+| Verification / QA before marking done | `skills/qa-verify/SKILL.md` |
+| Post-milestone reusable gotcha | `skills/compound/SKILL.md` |
 
-## Project instructions
+## Guardrails
 
-Add project-specific details here when known. Confirm commands from project files before using them.
+- Stop and ask before changing auth, permissions, billing, privacy, data migrations, public API contracts, or production infra.
+- **Smallest diff first:** Prefer deletion and minimal changes over new abstractions.
+- **Two-failure cap:** After 2 failed fixes sharing the same assumption, stop patching, write down the assumption, and test it directly.
+- Never leak secrets, tokens, or client data into docs, logs, or commits.
+- Report concrete verification output (commands run, observed results, skipped checks). Never claim done from assumptions.
 
-- Components, boundaries and supported environments
-- Setup and local run commands
-- Focused tests, full checks and builds
-- Compatibility, migration and rollback requirements
-- Release procedure and owner approvals
+## Project snapshot (fill in per repo)
+
+- **Stack / layout:** `<packages and boundaries; link package AGENTS.md files in monorepos>`
+- **Commands:** `<setup · dev · test · typecheck · lint · build>`
+- **Contracts:** `<shared schema/API/env source of truth>`
+- **Infra tier:** `<small-client | production>`

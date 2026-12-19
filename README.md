@@ -1,21 +1,45 @@
 # AI development lifecycle
 
-A small set of Markdown files for working with coding agents across conversations. Bring a bug report, discuss an idea or resume a named milestone. Keep the decisions and evidence in the project.
+Lean, stack-agnostic workflow and portable `SKILL.md` modules for shipping client web/mobile apps fast across Codex, Claude Code, Cursor, and other coding agents—without draining context windows.
 
-## Use in a project
+## Design principle
 
-Start with these files in the project root. When reusing this repository, create a project from a template or copy the tracked files without the template's Git history. In an existing project, merge the instructions and records with existing files before committing.
+**Pay tokens only for what the current task touches.**
 
-1. Fill in [the project brief](docs/product/PRODUCT.md) and the local commands in [AGENTS.md](AGENTS.md) as they become known.
-2. Add the first outcome to the [roadmap](docs/ROADMAP.md). Leave unused records empty.
-3. Give the agent a request in ordinary language. If it needs an explicit entry point, begin with “Read AGENTS.md.”
+- `AGENTS.md` stays short (~35 lines) and routes requests on demand—never "read 4 docs every turn."
+- Procedures live in `skills/*/SKILL.md` (`agentskills.io` format) and load only when relevant.
+- Completed milestones collapse to 1 line; Git history is the archive.
+- Stack-, design-, and provider-specific knowledge goes in optional `packs/`, keeping the core stack-agnostic.
 
-## Try a request
+## Start a new client repo
 
-- “A user says the preview disappears after a refresh.” A confirmed low-risk defect can be fixed directly.
-- “Investigate the missing preview. Don't change the code.” The agent documents its findings.
-- “People want to share drafts. What do you think?” Discuss the trade-offs before building.
-- “Prepare a plan for Draft Sharing.” Get ordered milestones for review.
-- “Implement Draft Sharing M1.” Start a fresh chat on a branch containing the plan.
+1. Copy these tracked files into the new repo root (without this repo's `.git` history).
+2. In monorepos, copy [templates/PACKAGE-AGENTS.md](templates/PACKAGE-AGENTS.md) into each package/app directory to keep agent reads scoped.
+3. Fill in `Project snapshot` in [AGENTS.md](AGENTS.md) once the stack and commands are chosen.
+4. For tools that expect `CLAUDE.md` or `GEMINI.md` instead of `AGENTS.md`, add a 1-line pointer file: `Read AGENTS.md.`
 
-Draft Sharing is an example. Choose your own initiative names. See the [project map](docs/README.md) and [working guide](docs/product/workflow.md).
+To reuse `skills/` globally across projects, symlink or copy `skills/*` into your agent's skills directory (e.g., `~/.agents/skills/` or install via `npx skills add`).
+
+## Daily prompts
+
+- **Simple fix:** “The submit button overflows on narrow screens. Fix and verify.” *(Reads only target files.)*
+- **New client / app:** “Scope this project: `<brief>`.” *(Uses `scope` → `docs/PRODUCT.md`.)*
+- **Design system:** “Create `docs/DESIGN.md` for `<mood/refs/platform>`.” *(Uses `design-system`.)*
+- **Audit + milestones:** “Audit `<feature>` for fatal flaws and plan milestones.” *(Uses `audit-plan` → `docs/plans/<name>.md`.)*
+- **Fresh-chat execution:** “Implement `<Initiative>` M1.” *(Uses `milestone` → reads checkpoint + M1 only.)*
+- **Infra / launch:** “Plan deployment for `<tier: small-client | production>`.” *(Uses `infra-ship`.)*
+- **Capture a lesson:** “Compound that fix into `docs/SOLUTIONS.md`.” *(Uses `compound`.)*
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Always-on rules, routing table, project snapshot |
+| [docs/PRODUCT.md](docs/PRODUCT.md) | v1 scope, out-of-scope, infra tier, active plans |
+| [docs/DESIGN.md](docs/DESIGN.md) | Palette, typography, spacing, states, anti-slop rules |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Hard-to-reverse choices only |
+| [docs/SOLUTIONS.md](docs/SOLUTIONS.md) | Grep-only log of non-obvious gotchas |
+| `docs/plans/` | Active milestone plans only |
+| `skills/` | Core stack-agnostic `SKILL.md` modules |
+| `templates/` | Compact `PLAN.md` and monorepo `PACKAGE-AGENTS.md` |
+| [packs/README.md](packs/README.md) | Guide for optional stack/design/infra packs |
