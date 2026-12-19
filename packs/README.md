@@ -4,12 +4,19 @@ Keep the root workflow and `skills/` **100% stack-agnostic**. Put stack-, platfo
 
 ## How to add a pack
 
-Create a folder using the standard `SKILL.md` format (`agentskills.io`):
+Create a folder using `ystack new-skill <pack-name> --pack` (or manually in the `agentskills.io` format):
 
 ```text
 packs/<pack-name>/
   SKILL.md        # YAML frontmatter (name, description) + terse rules, commands, footguns
   references/     # Optional deep docs (loaded only when needed)
+```
+
+Install or remove a pack globally without touching any client repo:
+
+```bash
+ystack pack add <pack-name>
+ystack pack remove <pack-name>
 ```
 
 Examples to build over time as you ship real projects:

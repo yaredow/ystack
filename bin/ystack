@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""ystack — zero-dependency CLI for installing global skills and initializing lean client repos."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS_DIR = ROOT / "skills"
+PACKS_DIR = ROOT / "packs"
+TEMPLATES_DIR = ROOT / "templates"
+BIN_PATH = Path(__file__).resolve()
+BIN_LINK = Path.home() / ".local" / "bin" / "ystack"
+
+TARGETS: dict[str, Path] = {
+    "agents": Path.home() / ".agents" / "skills",
+    "codex": Path.home() / ".codex" / "skills",
+    "claude": Path.home() / ".claude" / "skills",
+    "gemini": Path.home() / ".gemini" / "config" / "skills",
+    "cursor": Path.home() / ".cursor" / "skills",
+}
+
+
+def slugify(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    if not slug:
+        sys.exit(f"Invalid name: {value!r}")
+    return slug
+
+
+def titleize(value: str) -> str:
+    return re.sub(r"[-_]+", " ", value).strip().title()
+
+
+def is_owned_link(path: Path) -> bool:
+    if not path.is_symlink():
+        return False
+    try:
+        resolved = path.resolve(strict=False)
+        return resolved == ROOT or ROOT in resolved.parents
+    except OSError:
+        return False
+
+
+def parse_frontmatter(skill_md: Path) -> dict[str, str]:
+    text = skill_md.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    if not m:
+        return {}
+    return dict(re.findall(r"^([a-zA-Z_-]+):\s*(.+)$", m.group(1), re.M))
+
+
+def discover_modules(base: Path) -> list[tuple[str, Path, str]]:
+    if not base.is_dir():
+        return []
+    found: list[tuple[str, Path, str]] = []
+    for entry in sorted(base.iterdir()):
+        skill_md = entry / "SKILL.md"
+        if entry.is_dir() and skill_md.is_file():
+            fm = parse_frontmatter(skill_md)
+            found.append((entry.name, entry, fm.get("description", "")))
+    return found
+
+
+def resolve_targets(raw: str | None) -> list[tuple[str, Path]]:
+    if raw:
+        chosen: list[tuple[str, Path]] = []
+        for name in [x.strip().lower() for x in raw.split(",") if x.strip()]:
+            if name not in TARGETS:
+                sys.exit(f"Unknown target {name!r}. Valid: {', '.join(TARGETS)}")
+            chosen.append((name, TARGETS[name]))
+        return chosen
+    # Auto-detect existing skill dirs (avoid creating unused tool folders)
+    detected = [(name, path) for name, path in TARGETS.items() if path.is_dir()]
+    if not detected:
+        detected = [("agents", TARGETS["agents"])]
+    return detected
+
+
+def ensure_link(src: Path, dst: Path) -> str:
+    if dst.is_symlink():
+        if dst.resolve(strict=False) == src.resolve():
+            return "ok"
+        if is_owned_link(dst):
+            dst.unlink()
+            dst.symlink_to(src)
+            return "updated"
+        return f"conflict (points to {os.readlink(dst)})"
+    if dst.exists():
+        return "conflict (non-symlink exists)"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.symlink_to(src)
+    return "linked"
+
+
+def remove_owned_link(dst: Path) -> str:
+    if not dst.is_symlink():
+        return "skip"
+    if not is_owned_link(dst):
+        return f"skip (foreign symlink -> {os.readlink(dst)})"
+    dst.unlink()
+    return "removed"
+
+
+def copy_template(src_name: str, dst: Path, *, force: bool, replacements: dict[str, str] | None = None) -> str:
+    src = TEMPLATES_DIR / src_name
+    if not src.is_file():
+        sys.exit(f"Missing template: {src}")
+    if dst.exists() and not force:
+        return "exists (skipped)"
+    content = src.read_text(encoding="utf-8")
+    if replacements:
+        for old, new in replacements.items():
+            content = content.replace(old, new)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_text(content, encoding="utf-8")
+    return "created"
+
+
+def cmd_install(args: argparse.Namespace) -> None:
+    had_conflict = False
+    if not args.no_bin:
+        status = ensure_link(BIN_PATH, BIN_LINK)
+        print(f"[bin]    {BIN_LINK} -> {status}")
+        if status.startswith("conflict"):
+            had_conflict = True
+
+    skills = discover_modules(SKILLS_DIR)
+    targets = resolve_targets(args.targets)
+    for tname, tdir in targets:
+        print(f"[{tname}] {tdir}")
+        for sname, spath, _ in skills:
+            status = ensure_link(spath, tdir / sname)
+            print(f"  {sname:16s} {status}")
+            if status.startswith("conflict"):
+                had_conflict = True
+
+    if had_conflict:
+        sys.exit(1)
+
+
+def cmd_uninstall(args: argparse.Namespace) -> None:
+    targets = resolve_targets(args.targets)
+    for tname, tdir in targets:
+        if not tdir.is_dir():
+            continue
+        removed = []
+        for entry in sorted(tdir.iterdir()):
+            if is_owned_link(entry):
+                entry.unlink()
+                removed.append(entry.name)
+        print(f"[{tname}] removed: {', '.join(removed) if removed else 'none'}")
+
+    if not args.keep_bin:
+        print(f"[bin]    {BIN_LINK} -> {remove_owned_link(BIN_LINK)}")
+
+
+def cmd_status(_: argparse.Namespace) -> None:
+    print(f"repo: {ROOT}")
+    if BIN_LINK.is_symlink() and BIN_LINK.resolve(strict=False) == BIN_PATH:
+        print(f"cli:  {BIN_LINK} (ok)")
+    elif BIN_LINK.exists() or BIN_LINK.is_symlink():
+        print(f"cli:  {BIN_LINK} (conflict / points elsewhere)")
+    else:
+        print(f"cli:  {BIN_LINK} (not linked)")
+
+    core_names = {n for n, _, _ in discover_modules(SKILLS_DIR)}
+    pack_names = {n for n, _, _ in discover_modules(PACKS_DIR)}
+
+    for tname, tdir in TARGETS.items():
+        if not tdir.is_dir():
+            continue
+        owned = sorted(e.name for e in tdir.iterdir() if is_owned_link(e))
+        missing = sorted(core_names - set(owned))
+        installed_packs = sorted(set(owned) & pack_names)
+        print(f"[{tname}] {tdir}")
+        print(f"  core:  {len(core_names) - len(missing)}/{len(core_names)} linked" + (f" (missing: {', '.join(missing)})" if missing else ""))
+        if installed_packs:
+            print(f"  packs: {', '.join(installed_packs)}")
+
+
+def cmd_list(_: argparse.Namespace) -> None:
+    print("Core skills:")
+    for name, _, desc in discover_modules(SKILLS_DIR):
+        print(f"  {name:16s} {desc}")
+    packs = discover_modules(PACKS_DIR)
+    print("\nOptional packs:")
+    if not packs:
+        print("  (none yet — add one with `ystack new-skill <name> --pack`)")
+    for name, _, desc in packs:
+        print(f"  {name:16s} {desc}")
+
+
+def cmd_pack(args: argparse.Namespace) -> None:
+    name = slugify(args.name)
+    src = PACKS_DIR / name
+    targets = resolve_targets(args.targets)
+    if args.action == "add":
+        if not (src / "SKILL.md").is_file():
+            sys.exit(f"Pack not found: {src / 'SKILL.md'}")
+        had_conflict = False
+        for tname, tdir in targets:
+            status = ensure_link(src, tdir / name)
+            print(f"[{tname}] {name} -> {status}")
+            if status.startswith("conflict"):
+                had_conflict = True
+        if had_conflict:
+            sys.exit(1)
+    else:
+        for tname, tdir in targets:
+            print(f"[{tname}] {name} -> {remove_owned_link(tdir / name)}")
+
+
+def cmd_init(args: argparse.Namespace) -> None:
+    dest = Path(args.dir).resolve()
+    dest.mkdir(parents=True, exist_ok=True)
+    print(f"init: {dest}")
+    print(f"  AGENTS.md        {copy_template('AGENTS.md', dest / 'AGENTS.md', force=args.force)}")
+    print(f"  docs/PRODUCT.md  {copy_template('PRODUCT.md', dest / 'docs' / 'PRODUCT.md', force=args.force)}")
+    (dest / "docs" / "plans").mkdir(parents=True, exist_ok=True)
+    print("  docs/plans/      ready")
+
+    for flag, tpl, out in [
+        (args.design, "DESIGN.md", "DESIGN.md"),
+        (args.decisions, "DECISIONS.md", "DECISIONS.md"),
+        (args.solutions, "SOLUTIONS.md", "SOLUTIONS.md"),
+    ]:
+        if flag:
+            print(f"  docs/{out:11s} {copy_template(tpl, dest / 'docs' / out, force=args.force)}")
+
+    for flag, fname in [(args.claude, "CLAUDE.md"), (args.gemini, "GEMINI.md")]:
+        if flag:
+            target = dest / fname
+            if target.exists() and not args.force:
+                print(f"  {fname:16s} exists (skipped)")
+            else:
+                target.write_text("Read AGENTS.md.\n", encoding="utf-8")
+                print(f"  {fname:16s} created")
+
+
+def cmd_pkg(args: argparse.Namespace) -> None:
+    rel = Path(args.path)
+    target = (Path.cwd() / rel).resolve()
+    if not target.is_dir():
+        sys.exit(f"Package directory does not exist: {target}")
+    pkg_name = target.name
+    display_path = str(rel).rstrip("/")
+    status = copy_template(
+        "PACKAGE-AGENTS.md",
+        target / "AGENTS.md",
+        force=args.force,
+        replacements={"<package-name>": pkg_name, "<path>": display_path},
+    )
+    print(f"{display_path}/AGENTS.md -> {status}")
+
+
+def cmd_plan(args: argparse.Namespace) -> None:
+    slug = slugify(args.name)
+    title = titleize(args.name)
+    today = dt.date.today().isoformat()
+    out = Path.cwd() / "docs" / "plans" / f"{slug}.md"
+    status = copy_template(
+        "PLAN.md",
+        out,
+        force=args.force,
+        replacements={
+            "# Initiative name": f"# {title}",
+            "YYYY-MM-DD": today,
+            "<Initiative>": title,
+        },
+    )
+    print(f"docs/plans/{slug}.md -> {status}")
+    if status == "created":
+        print(f"Start next chat with: Implement {title} M1")
+
+
+def cmd_new_skill(args: argparse.Namespace) -> None:
+    name = slugify(args.name)
+    base = PACKS_DIR if args.pack else SKILLS_DIR
+    out_dir = base / name
+    out_file = out_dir / "SKILL.md"
+    if out_file.exists():
+        sys.exit(f"Already exists: {out_file}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(
+        f"---\nname: {name}\ndescription: <One-line description of when to use {name}.>\n---\n\n"
+        f"# {titleize(name)}\n\n"
+        "Use when <trigger>.\n\n"
+        "## Steps\n\n"
+        "1. <step>\n"
+        "2. <step>\n\n"
+        "## Guardrails\n\n"
+        "- <rule>\n",
+        encoding="utf-8",
+    )
+    print(f"created {out_file.relative_to(ROOT)}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="ystack", description="Global skills installer & lean project initializer.")
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("install", help="Symlink ystack CLI and core skills globally.")
+    s.add_argument("--targets", help="Comma-separated targets (agents,codex,claude,gemini,cursor).")
+    s.add_argument("--no-bin", action="store_true", help="Do not link ~/.local/bin/ystack.")
+    s.set_defaults(func=cmd_install)
+
+    s = sub.add_parser("uninstall", help="Remove ystack-owned symlinks only.")
+    s.add_argument("--targets", help="Comma-separated targets.")
+    s.add_argument("--keep-bin", action="store_true", help="Keep ~/.local/bin/ystack.")
+    s.set_defaults(func=cmd_uninstall)
+
+    s = sub.add_parser("status", help="Show CLI and global skill link status.")
+    s.set_defaults(func=cmd_status)
+
+    s = sub.add_parser("list", help="List available core skills and optional packs.")
+    s.set_defaults(func=cmd_list)
+
+    s = sub.add_parser("pack", help="Add or remove an optional pack globally.")
+    s.add_argument("action", choices=["add", "remove"])
+    s.add_argument("name", help="Pack folder name in packs/.")
+    s.add_argument("--targets", help="Comma-separated targets.")
+    s.set_defaults(func=cmd_pack)
+
+    s = sub.add_parser("init", help="Initialize minimal AGENTS.md + docs/ in a project (never copies skills).")
+    s.add_argument("dir", nargs="?", default=".", help="Target project directory (default: .).")
+    s.add_argument("--design", action="store_true", help="Also create docs/DESIGN.md.")
+    s.add_argument("--decisions", action="store_true", help="Also create docs/DECISIONS.md.")
+    s.add_argument("--solutions", action="store_true", help="Also create docs/SOLUTIONS.md.")
+    s.add_argument("--claude", action="store_true", help="Add 1-line CLAUDE.md pointer.")
+    s.add_argument("--gemini", action="store_true", help="Add 1-line GEMINI.md pointer.")
+    s.add_argument("--force", action="store_true", help="Overwrite existing files.")
+    s.set_defaults(func=cmd_init)
+
+    s = sub.add_parser("pkg", help="Add a scoped AGENTS.md inside a monorepo package.")
+    s.add_argument("path", help="Relative path to package directory.")
+    s.add_argument("--force", action="store_true", help="Overwrite existing AGENTS.md.")
+    s.set_defaults(func=cmd_pkg)
+
+    s = sub.add_parser("plan", help="Create a compact milestone plan in docs/plans/.")
+    s.add_argument("name", help="Initiative name (e.g., 'group movie picking').")
+    s.add_argument("--force", action="store_true", help="Overwrite existing plan.")
+    s.set_defaults(func=cmd_plan)
+
+    s = sub.add_parser("new-skill", help="Scaffold a new core skill (or optional pack with --pack).")
+    s.add_argument("name", help="Skill or pack name.")
+    s.add_argument("--pack", action="store_true", help="Create under packs/ instead of skills/.")
+    s.set_defaults(func=cmd_new_skill)
+
+    return p
+
+
+def main() -> None:
+    args = build_parser().parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

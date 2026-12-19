@@ -25,7 +25,7 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
    - **Smallest diff first:** no speculative refactors, extra layers, or drive-by edits.
    - **Two-failure cap:** after 2 failed fixes sharing the same assumption, stop patching, write down the assumption, and test it directly.
 3. **Flaw check + verify:**
-   - Run `skills/qa-verify/SKILL.md` for the milestone's exit check and nearby regressions.
+   - Follow the `qa-verify` skill for the milestone's exit check and nearby regressions.
    - Briefly review your own diff adversarially for missing validation, contract mismatches, error states, and leaked secrets. Report proof, not "looks good."
 4. **Compact checkpoint (keep future chats cheap!):**
    - Replace the top `Checkpoint` block in place (max ~8 lines): date, branch, status, blockers, exact next step.

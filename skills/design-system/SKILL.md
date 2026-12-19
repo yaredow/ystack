@@ -5,7 +5,7 @@ description: Establish a cohesive, non-generic visual design system in docs/DESI
 
 # Design System
 
-Use before building UI screens, when choosing visual direction/colors/type, or during a UI polish/audit pass. Check `packs/` for optional web/mobile-specific design references.
+Use before building UI screens, when choosing visual direction/colors/type, or during a UI polish/audit pass. Use any installed design pack (e.g., web/mobile) when relevant.
 
 ## Mode A — Create or update `docs/DESIGN.md`
 

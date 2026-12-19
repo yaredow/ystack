@@ -23,8 +23,8 @@ Use when starting a new repo, taking on a client brief, or scoping a major produ
 5. **Write outputs (keep terse):**
    - Fill `docs/PRODUCT.md`.
    - Fill the `Project snapshot` in `AGENTS.md` once stack/commands are decided.
-   - Log only hard-to-reverse choices in `docs/DECISIONS.md`.
-   - If the app has UI, recommend running `design-system` before building screens.
+   - Log only hard-to-reverse choices in `docs/DECISIONS.md` (create it if missing).
+   - If the app has UI, recommend running `design-system` before building screens (`docs/DESIGN.md`).
 
 ## Guardrails
 

@@ -10,8 +10,8 @@ Use after solving a painful bug, catching a nasty flaw, or discovering a repeata
 ## Steps
 
 1. Check whether the lesson is:
-   - **Project-specific** → append a 4–6 line entry to `docs/SOLUTIONS.md` (grep first to avoid duplicates).
-   - **Reusable across projects** → propose adding or tightening a line in the relevant `skills/*/SKILL.md` or `packs/<name>/` module.
+   - **Project-specific** → append a 4–6 line entry to `docs/SOLUTIONS.md` (create it if missing; grep first to avoid duplicates).
+   - **Reusable across projects** → propose adding or tightening a line in the relevant global `ystack` skill or pack.
 2. Write compactly:
    - **Title:** `[area] Short symptom or pattern`
    - **Cause:** 1 line.

@@ -18,12 +18,9 @@ Use for feature flaw audits, substantial changes, or work spanning multiple fres
    - Back each finding with exact file/line or reproduction evidence. Separate **confirmed defect** from **hypothesis**.
 3. **Ask one question at a time** only for genuine product or trade-off decisions that block planning.
 4. **Slice into fresh-chat milestones (`docs/plans/<initiative>.md`):**
-   - Copy `templates/PLAN.md`. Order milestones by dependency and risk (fix data/security/contract faults first).
+   - Run `ystack plan <initiative>` if available, or write a compact file with `## Checkpoint` (date, branch, base, active, status, blockers, next action), `## Goal & boundaries`, optional `## Findings`, and `## Milestones` (each with `Paths`, `Depends on`, `Tasks`, `Exit check`, `Prompt`).
+   - Order milestones by dependency and risk (fix data/security/contract faults first).
    - Size each milestone to fit cleanly in **one focused session and one branch/diff**.
-   - Every milestone must list:
-     - **Paths:** exact directories/files it may touch (stops monorepo sprawl).
-     - **Tasks:** short concrete bullets.
-     - **Exit check:** executable test/build/runtime command or observable proof—never "verify it works."
 5. **Print handoff prompts:** One line per milestone: `Implement <initiative> M1`, `Implement <initiative> M2`, etc.
 6. **Link the active plan** under `Active plans` in `docs/PRODUCT.md`.
 

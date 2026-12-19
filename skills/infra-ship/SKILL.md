@@ -5,7 +5,7 @@ description: Plan, harden, and deploy apps with a budget-appropriate infra tier 
 
 # Infra & Ship
 
-Use for deployment setup, CI/CD, environments, databases, secrets, backups, monitoring, or web/mobile store releases. Check `packs/` for provider- or platform-specific guides.
+Use for deployment setup, CI/CD, environments, databases, secrets, backups, monitoring, or web/mobile store releases. Use any installed infra/provider pack when relevant.
 
 ## Mandatory security & reliability floor (every tier)
 
