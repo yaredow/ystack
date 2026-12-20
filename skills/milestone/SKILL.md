@@ -9,9 +9,9 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
 
 ## Token discipline (mandatory)
 
-- Read **only**: `AGENTS.md`, this skill, the **Checkpoint** + **active milestone** section of `docs/plans/<initiative>.md`, and the package `AGENTS.md` (if any) for the listed paths.
+- Start with `AGENTS.md`, this skill, the **Checkpoint**, boundaries + **active milestone** section of `docs/plans/<initiative>.md`, and the package `AGENTS.md` (if any) for the listed paths.
 - Never re-read completed milestones, unrelated monorepo packages, or full logs.
-- Use targeted grep and line ranges instead of dumping whole large files.
+- Then inspect scoped source, tests and referenced contract sections. Use targeted grep and line ranges instead of dumping whole large files.
 
 ## Steps
 
@@ -21,7 +21,7 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
    - Create or switch to a milestone branch when appropriate; preserve unrelated pending changes.
    - `"Resume"` preserves prior scope (including planning-only). `"Implement <X> M<n>"` authorizes only `M<n>`.
 2. **Execute tightly:**
-   - Stay inside the milestone's listed `Paths`. If you must touch outside paths or cross a guardrail (auth, billing, migrations, public contracts, prod infra), pause and ask.
+   - Stay inside the milestone's listed `Paths` plus required handoff records. If you must touch outside paths or cross an unapproved guardrail (auth, billing, migrations, public contracts, prod infra), pause and ask.
    - **Smallest diff first:** no speculative refactors, extra layers, or drive-by edits.
    - **Two-failure cap:** after 2 failed fixes sharing the same assumption, stop patching, write down the assumption, and test it directly.
 3. **Flaw check + verify:**
@@ -29,8 +29,8 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
    - Briefly review your own diff adversarially for missing validation, contract mismatches, error states, and leaked secrets. Report proof, not "looks good."
 4. **Compact checkpoint (keep future chats cheap!):**
    - Replace the top `Checkpoint` block in place (max ~8 lines): date, branch, status, blockers, exact next step.
-   - Collapse a finished milestone to **one line**: `- [x] M<n> — <short outcome> (<commit/branch>, <check summary>)`. Drop verbose task prose once verified; git history holds the detail.
-   - Remove the plan file (and its link in `docs/PRODUCT.md`) only after all milestones are complete and verified.
+   - Collapse a finished milestone to **one line**: `- [x] M<n> — <short outcome> (<commit/branch>, <check summary>)`. Preserve decisions, failure evidence and open checks in linked records before shortening.
+   - Follow repository closure rules or archive the plan and update its index only after all milestones are complete and verified.
 
 ## Output format
 

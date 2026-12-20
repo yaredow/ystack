@@ -4,6 +4,8 @@ Read only what the current task touches. Never scan unrelated packages or load w
 
 ## Route by request
 
+If skills are unavailable, follow the local plan, boundaries, package rules and exit checks. Record evidence and update the checkpoint.
+
 Use globally installed `ystack` skills by name (only when the task matches):
 
 | Request | Use |
@@ -17,7 +19,7 @@ Use globally installed `ystack` skills by name (only when the task matches):
 
 ## Guardrails
 
-- Stop and ask before changing auth, permissions, billing, privacy, data migrations, public API contracts, or production infra.
+- Require explicit authorization for changes to auth, permissions, billing, privacy, data migrations, public API contracts, or production infra.
 - **Smallest diff first:** Prefer deletion and minimal changes over new abstractions.
 - **Two-failure cap:** After 2 failed fixes sharing the same assumption, stop patching, write down the assumption, and test it directly.
 - Never leak secrets, tokens, or client data into docs, logs, or commits.

@@ -13,6 +13,8 @@ chmod +x bin/ystack
 
 This symlinks `ystack` into `~/.local/bin/ystack` and symlinks `skills/*` into your detected global agent directories (`~/.agents/skills`, `~/.codex/skills`, `~/.claude/skills`, `~/.gemini/config/skills`). Pass `--targets codex,claude,cursor` to pick explicitly.
 
+After moving the checkout, check `bin/ystack status`. Inspect stale symlinks and repair only confirmed old targets. Install leaves foreign links intact. Restart agent sessions to refresh discovery.
+
 ## Use in any repo
 
 ```bash
@@ -28,9 +30,11 @@ Optional flags for `ystack init`: `--design`, `--decisions`, `--solutions`, `--c
 
 - **`scope`** — New client project brief → `docs/PRODUCT.md` + infra tier.
 - **`audit-plan`** — Strong planner model (e.g., Astra) hunts flaws and writes a self-contained plan in `docs/plans/<name>.md` for cold cross-model execution.
-- **`milestone`** — Builder model (e.g., Gemini or any model) runs `Implement <Initiative> M1` in a fresh chat: reads checkpoint + M1 only, stays in listed paths, verifies, collapses M1 to 1 line.
+- **`milestone`** — Builder model (e.g., Gemini or any model) runs `Implement <Initiative> M1` in a fresh chat: starts with checkpoint, boundaries and M1, stays in listed paths, verifies, collapses M1 to 1 line.
 - **`qa-verify`** — Forces real build, test, contract, and runtime proof before claiming done.
 - **`find-skill`** — Reminds agents to search for and ask before installing official/vetted upstream skills (`npx skills find` / `npx skills add`) instead of improvising specialized UI, stack, DB, or deploy guides from scratch.
+
+Fill generated placeholders before handing off. Include the plan path and milestone in the builder prompt. For established repos, adapt existing instructions and link the existing product record. Avoid `--force` on customized files.
 
 ## Manage ystack
 

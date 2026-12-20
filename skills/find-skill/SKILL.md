@@ -12,7 +12,7 @@ Use **before** improvising in a specialized area where real expertise matters—
 ## Steps
 
 1. **Check installed skills first** so you don't duplicate or conflict with what is already available.
-2. **Search narrowly:**
+2. **Search narrowly** using trusted tooling. Get approval before npx downloads or executes an unreviewed CLI.
    ```bash
    npx skills find <specific-topic>
    ```

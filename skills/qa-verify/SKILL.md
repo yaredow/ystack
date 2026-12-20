@@ -20,7 +20,7 @@ Use before closing any bug fix, UI change, or milestone.
 
 ## Honest reporting
 
-Record exact output summary (brief):
+Capture noisy logs privately, preserve exit codes and extract only relevant failures. Record exact output summary (brief):
 - **Ran & passed:** `<command / flow>`
 - **Failed:** `<command / exact failure>`
 - **Skipped / not available:** `<what could not run and why — e.g., no iOS simulator on Linux>`

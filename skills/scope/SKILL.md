@@ -20,7 +20,7 @@ Use when starting a new repo, taking on a client brief, or scoping a major produ
    - `small-client`: lowest cost, minimal moving parts, easy single-person maintenance.
    - `production`: staging + prod separation, CI/CD, tested backups, monitoring, rollback.
 4. **Check for prior art / constraints:** When key assumptions depend on external APIs, pricing, store policies, or libraries, verify against primary docs first and note dated findings in `docs/DECISIONS.md`.
-5. **Write outputs (keep terse):**
+5. **Write outputs** using existing equivalent paths where present. Keep terse.
    - Fill `docs/PRODUCT.md`.
    - Fill the `Project snapshot` in `AGENTS.md` once stack/commands are decided.
    - Log only hard-to-reverse choices in `docs/DECISIONS.md` (create it if missing).

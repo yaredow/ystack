@@ -19,12 +19,13 @@ Use for feature flaw audits, substantial changes, or work spanning multiple fres
    - Back each finding with exact file/line or reproduction evidence. Separate **confirmed defect** from **hypothesis**.
 4. **Ask one question at a time** only for genuine product or trade-off decisions that block planning.
 5. **Slice into fresh-chat milestones (`docs/plans/<initiative>.md`):**
-   - Run `ystack plan <initiative>` if available, or write a compact file with `## Checkpoint` (date, branch, base, active, status, blockers, next action), `## Goal & boundaries`, optional `## Findings`, and `## Milestones` (each with `Paths`, `Depends on`, `Tasks`, `Exit check`, `Prompt`).
+   - Run `ystack plan <initiative>` if available, or write a compact file with `## Checkpoint` (date, branch, base, active, status, blockers, next action), `## Goal & boundaries`, optional `## Findings`, and `## Milestones` (each with `Contract`, `Evidence`, `Paths`, `Depends on`, `Tasks`, `Exit check`, `Prompt`).
+   - Record authorization. For bugs include reproduction and regression. For UI include approved reference, states, viewport and visual checks. Block unresolved design choices.
    - Order milestones by dependency and risk (fix data/security/contract faults first).
    - Size each milestone to fit cleanly in **one focused session and one branch/diff**.
    - **Write for cold cross-model handoff:** Assume a different builder model implements each milestone with **zero chat history**. Spell out exact interfaces/contracts, key edge cases, what **not** to touch, and exact executable verification commands so the builder never has to guess.
 6. **Print handoff prompts:** One line per milestone: `Implement <initiative> M1`, `Implement <initiative> M2`, etc.
-7. **Link the active plan** under `Active plans` in `docs/PRODUCT.md`.
+7. **Link the active plan** in the existing roadmap or `docs/PRODUCT.md`.
 
 ## Guardrails
 

@@ -8,6 +8,8 @@
 - **Blockers / decisions pending:** none
 - **Next action:** `<first file, command, or check>`
 
+- **Authorization:** `<planning only unless granted, approved scope and unresolved gates>`
+
 ## Goal & boundaries
 
 `<1–2 lines: observable outcome and what is explicitly out of scope>`
@@ -21,17 +23,21 @@
 - [ ] **M1 — Observable outcome**
   - **Paths:** `<exact dirs/files allowed to edit>`
   - **Depends on:** none
+  - **Contract:** `<inputs, outputs, failure cases, approved UI states or reproduction, exclusions>`
   - **Tasks:**
     - `<concrete step>`
     - `<concrete step>`
+  - **Evidence:** `<where to record results, required runtime proof and rollback if applicable>`
   - **Exit check:** `<exact command or runtime proof>`
   - **Prompt:** `Implement <Initiative> M1`
 
 - [ ] **M2 — Observable outcome**
   - **Paths:** `<exact dirs/files>`
   - **Depends on:** M1
+  - **Contract:** `<inputs, outputs, failure cases, approved UI states or reproduction, exclusions>`
   - **Tasks:**
     - `<concrete step>`
+  - **Evidence:** `<where to record results, required runtime proof and rollback if applicable>`
   - **Exit check:** `<exact command or runtime proof>`
   - **Prompt:** `Implement <Initiative> M2`
 

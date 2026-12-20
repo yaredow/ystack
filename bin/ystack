@@ -42,7 +42,9 @@ def is_owned_link(path: Path) -> bool:
         return False
     try:
         resolved = path.resolve(strict=False)
-        return resolved == ROOT or ROOT in resolved.parents
+        if path == BIN_LINK:
+            return resolved == BIN_PATH
+        return resolved in (SKILLS_DIR / path.name, PACKS_DIR / path.name)
     except OSError:
         return False
 
@@ -107,7 +109,14 @@ def remove_owned_link(dst: Path) -> str:
     return "removed"
 
 
+def check_output(root: Path, path: Path) -> None:
+    if path.is_symlink() or root not in path.resolve().parents:
+        sys.exit(f"Refusing linked output or path outside {root}: {path}")
+
+
 def copy_template(src_name: str, dst: Path, *, force: bool, replacements: dict[str, str] | None = None) -> str:
+    if dst.is_symlink():
+        sys.exit(f"Refusing linked output: {dst}")
     src = TEMPLATES_DIR / src_name
     if not src.is_file():
         sys.exit(f"Missing template: {src}")
@@ -175,7 +184,9 @@ def cmd_status(_: argparse.Namespace) -> None:
     for tname, tdir in TARGETS.items():
         if not tdir.is_dir():
             continue
-        owned = sorted(e.name for e in tdir.iterdir() if is_owned_link(e))
+        owned = [name for base, names in ((SKILLS_DIR, core_names), (PACKS_DIR, pack_names))
+                 for name in names if (tdir / name).is_symlink()
+                 and (tdir / name).resolve() == base / name]
         missing = sorted(core_names - set(owned))
         installed_packs = sorted(set(owned) & pack_names)
         print(f"[{tname}] {tdir}")
@@ -199,6 +210,8 @@ def cmd_list(_: argparse.Namespace) -> None:
 def cmd_pack(args: argparse.Namespace) -> None:
     name = slugify(args.name)
     src = PACKS_DIR / name
+    if (SKILLS_DIR / name).exists():
+        sys.exit(f"Reserved core skill: {name}")
     targets = resolve_targets(args.targets)
     if args.action == "add":
         if not (src / "SKILL.md").is_file():
@@ -219,6 +232,8 @@ def cmd_pack(args: argparse.Namespace) -> None:
 def cmd_init(args: argparse.Namespace) -> None:
     dest = Path(args.dir).resolve()
     dest.mkdir(parents=True, exist_ok=True)
+    check_output(dest, dest / "docs")
+    check_output(dest, dest / "docs" / "plans")
     print(f"init: {dest}")
     print(f"  AGENTS.md        {copy_template('AGENTS.md', dest / 'AGENTS.md', force=args.force)}")
     print(f"  docs/PRODUCT.md  {copy_template('PRODUCT.md', dest / 'docs' / 'PRODUCT.md', force=args.force)}")
@@ -236,6 +251,7 @@ def cmd_init(args: argparse.Namespace) -> None:
     for flag, fname in [(args.claude, "CLAUDE.md"), (args.gemini, "GEMINI.md")]:
         if flag:
             target = dest / fname
+            check_output(dest, target)
             if target.exists() and not args.force:
                 print(f"  {fname:16s} exists (skipped)")
             else:
@@ -246,6 +262,8 @@ def cmd_init(args: argparse.Namespace) -> None:
 def cmd_pkg(args: argparse.Namespace) -> None:
     rel = Path(args.path)
     target = (Path.cwd() / rel).resolve()
+    if rel.is_absolute() or Path.cwd() not in target.parents:
+        sys.exit("Expected a relative package below the current directory")
     if not target.is_dir():
         sys.exit(f"Package directory does not exist: {target}")
     pkg_name = target.name
@@ -261,9 +279,10 @@ def cmd_pkg(args: argparse.Namespace) -> None:
 
 def cmd_plan(args: argparse.Namespace) -> None:
     slug = slugify(args.name)
-    title = titleize(args.name)
+    title = titleize(slug)
     today = dt.date.today().isoformat()
     out = Path.cwd() / "docs" / "plans" / f"{slug}.md"
+    check_output(Path.cwd(), out)
     status = copy_template(
         "PLAN.md",
         out,
@@ -276,14 +295,18 @@ def cmd_plan(args: argparse.Namespace) -> None:
     )
     print(f"docs/plans/{slug}.md -> {status}")
     if status == "created":
-        print(f"Start next chat with: Implement {title} M1")
+        print(f"Fill the plan and confirm scope before handing off {title} M1.")
 
 
 def cmd_new_skill(args: argparse.Namespace) -> None:
     name = slugify(args.name)
     base = PACKS_DIR if args.pack else SKILLS_DIR
+    if ((SKILLS_DIR if args.pack else PACKS_DIR) / name).exists():
+        sys.exit(f"Name already in use: {name}")
     out_dir = base / name
     out_file = out_dir / "SKILL.md"
+    check_output(base, out_dir)
+    check_output(base, out_file)
     if out_file.exists():
         sys.exit(f"Already exists: {out_file}")
     out_dir.mkdir(parents=True, exist_ok=True)
