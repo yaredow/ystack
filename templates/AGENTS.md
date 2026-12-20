@@ -17,6 +17,10 @@ Use globally installed `ystack` skills by name (only when the task matches):
 | Verification / QA before marking done | `qa-verify` skill |
 | Specialized domain/stack with no matching skill installed (design system, mobile HIG, DB/RLS, deploy, unfamiliar framework) | `find-skill` skill **before** improvising |
 
+## Milestone branches
+
+Before editing, run `ystack start <plan-slug> M<n> --base <verified-ref>` or `git switch -c implementation/<plan-slug>-m<n> <verified-ref>`. Resume only a matching existing branch. Verify the branch before edits and commits. Keep planning and implementation separate. Commit by outcome with related tests and docs.
+
 ## Guardrails
 
 - Require explicit authorization for changes to auth, permissions, billing, privacy, data migrations, public API contracts, or production infra.

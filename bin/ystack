@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -277,6 +278,35 @@ def cmd_pkg(args: argparse.Namespace) -> None:
     print(f"{display_path}/AGENTS.md -> {status}")
 
 
+def cmd_start(args: argparse.Namespace) -> None:
+    """Branch from an explicit, committed plan without moving any existing ref."""
+    slug = slugify(args.name)
+    milestone = args.milestone.lower()
+    if not re.fullmatch(r"[mv][1-9][0-9]*", milestone):
+        sys.exit("Expected a milestone such as M1 or V1.")
+    branch = f"implementation/{slug}-{milestone}"
+
+    def git(*argv: str) -> str:
+        result = subprocess.run(["git", *argv], capture_output=True, text=True)
+        if result.returncode:
+            sys.exit(result.stderr.strip() or f"git {argv[0]} failed")
+        return result.stdout.strip()
+
+    if git("status", "--porcelain"):
+        sys.exit("Working tree has changes. Preserve them before starting a new milestone.")
+    base = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}")
+    plan = f"docs/plans/{slug}.md"
+    if git("cat-file", "-t", f"{base}:{plan}") != "blob":
+        sys.exit(f"Missing plan file: {plan}")
+    refs = git("for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    if any(ref.endswith("/" + branch) for ref in refs.splitlines()):
+        sys.exit(f"{branch} already exists. Verify the checkpoint before resuming.")
+    git("switch", "--no-track", "-c", branch, base)
+    if git("branch", "--show-current") != branch or git("rev-parse", "HEAD") != base:
+        sys.exit("Branch verification failed. Inspect the checkout before editing.")
+    print(f"{branch} at {base} · {plan}")
+
+
 def cmd_plan(args: argparse.Namespace) -> None:
     slug = slugify(args.name)
     title = titleize(slug)
@@ -291,6 +321,7 @@ def cmd_plan(args: argparse.Namespace) -> None:
             "# Initiative name": f"# {title}",
             "YYYY-MM-DD": today,
             "<Initiative>": title,
+            "<slug>": slug,
         },
     )
     print(f"docs/plans/{slug}.md -> {status}")
@@ -369,6 +400,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("name", help="Initiative name (e.g., 'group movie picking').")
     s.add_argument("--force", action="store_true", help="Overwrite existing plan.")
     s.set_defaults(func=cmd_plan)
+
+    s = sub.add_parser("start", help="Create and verify a fresh milestone branch.")
+    s.add_argument("name", help="Plan slug in docs/plans/.")
+    s.add_argument("milestone", help="Milestone ID, e.g. M1.")
+    s.add_argument("--base", required=True, help="Verified base ref containing the plan.")
+    s.set_defaults(func=cmd_start)
 
     s = sub.add_parser("new-skill", help="Scaffold a new core skill (or optional pack with --pack).")
     s.add_argument("name", help="Skill or pack name.")

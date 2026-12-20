@@ -10,6 +10,8 @@
 
 - **Authorization:** `<planning only unless granted, approved scope and unresolved gates>`
 
+New milestone: run `ystack start <slug> M<n> --base <verified-ref>` before edits. Confirm the exact branch. Resume only the existing matching branch.
+
 ## Goal & boundaries
 
 `<1–2 lines: observable outcome and what is explicitly out of scope>`
@@ -23,6 +25,7 @@
 - [ ] **M1 — Observable outcome**
   - **Paths:** `<exact dirs/files allowed to edit>`
   - **Depends on:** none
+  - **Branch:** `implementation/<slug>-m1`
   - **Contract:** `<inputs, outputs, failure cases, approved UI states or reproduction, exclusions>`
   - **Tasks:**
     - `<concrete step>`
@@ -34,6 +37,7 @@
 - [ ] **M2 — Observable outcome**
   - **Paths:** `<exact dirs/files>`
   - **Depends on:** M1
+  - **Branch:** `implementation/<slug>-m2`
   - **Contract:** `<inputs, outputs, failure cases, approved UI states or reproduction, exclusions>`
   - **Tasks:**
     - `<concrete step>`

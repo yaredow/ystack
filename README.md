@@ -36,6 +36,10 @@ Optional flags for `ystack init`: `--design`, `--decisions`, `--solutions`, `--c
 
 Fill generated placeholders before handing off. Include the plan path and milestone in the builder prompt. For established repos, adapt existing instructions and link the existing product record. Avoid `--force` on customized files.
 
+## Start a milestone
+
+After approval, fetch and verify the base contains the committed plan and all dependencies. Use `ystack start my-feature M1 --base planning/my-feature` to create and switch to `implementation/my-feature-m1`. This refuses dirty worktrees, missing plans and existing local or fetched milestone branches. Review the checkpoint separately for authorization and scope. Resume by switching to the verified existing branch. Commit independently reviewable changes with their tests and documentation.
+
 ## Manage ystack
 
 ```bash

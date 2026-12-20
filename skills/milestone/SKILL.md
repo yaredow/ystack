@@ -18,7 +18,8 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
 1. **Pre-flight:**
    - Resolve the exact plan in `docs/plans/`. If ambiguous, ask before editing.
    - Check git status, current branch, and prerequisites. Never start `M2` if `M1` prerequisites are missing or unmerged.
-   - Create or switch to a milestone branch when appropriate; preserve unrelated pending changes.
+   - **Before any implementation edits**, create `implementation/<plan-slug>-m<n>` with `ystack start <plan-slug> M<n> --base <verified-ref>` or equivalent `git switch -c`. The base must include the plan and integrated dependencies. Never implement on planning, design, default or unrelated branches.
+   - Resume only the matching verified milestone branch. Preserve uncommitted work. Check `git branch --show-current` before editing and before committing. Resolve mismatches first.
    - `"Resume"` preserves prior scope (including planning-only). `"Implement <X> M<n>"` authorizes only `M<n>`.
 2. **Execute tightly:**
    - Stay inside the milestone's listed `Paths` plus required handoff records. If you must touch outside paths or cross an unapproved guardrail (auth, billing, migrations, public contracts, prod infra), pause and ask.
@@ -30,6 +31,7 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
 4. **Compact checkpoint (keep future chats cheap!):**
    - Replace the top `Checkpoint` block in place (max ~8 lines): date, branch, status, blockers, exact next step.
    - Collapse a finished milestone to **one line**: `- [x] M<n> — <short outcome> (<commit/branch>, <check summary>)`. Preserve decisions, failure evidence and open checks in linked records before shortening.
+   - Commit each independently reviewable outcome with its tests and records. Split large changes by purpose or rollback boundary. Follow local integration rules.
    - Follow repository closure rules or archive the plan and update its index only after all milestones are complete and verified.
 
 ## Output format
