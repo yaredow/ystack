@@ -10,12 +10,10 @@ Use globally installed `ystack` skills by name (only when the task matches):
 | --- | --- |
 | Simple bug or UI tweak (clear cause, low risk) | Target files + package `AGENTS.md` if present. Fix, verify, stop. |
 | New project or client brief | `scope` skill |
-| Audit a feature or plan multi-session work | `audit-plan` skill |
+| Audit a feature or plan work for another model to implement | `audit-plan` skill |
 | "Implement `<initiative>` M`<n>`" / "Resume `<initiative>`" | `milestone` skill + checkpoint & active milestone only |
-| Design system, tokens, UI polish or audit | `design-system` skill + `docs/DESIGN.md` |
-| Deployment, CI/CD, infra, security or store ship | `infra-ship` skill |
 | Verification / QA before marking done | `qa-verify` skill |
-| Post-milestone reusable gotcha | `compound` skill |
+| Specialized domain/stack with no matching skill installed (design system, mobile HIG, DB/RLS, deploy, unfamiliar framework) | `find-skill` skill **before** improvising |
 
 ## Guardrails
 

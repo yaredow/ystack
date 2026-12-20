@@ -1,63 +1,51 @@
 # ystack
 
-A lean, stack-agnostic AI engineering workflow installed **once globally** on your machine—so client repos stay spotless.
+A tiny, stack-agnostic AI engineering spine installed **once globally** on your machine—so client repos stay spotless and you can split **planning** (e.g., Astra) from **implementation** (e.g., Gemini or any other model).
 
 ## Install globally (once)
 
-Clone `ystack` anywhere on your machine (for example `~/Documents/code/ystack`) and run:
+Clone `ystack` once on your machine (for example `~/Documents/code/ystack`) and run:
 
 ```bash
 chmod +x bin/ystack
 ./bin/ystack install
 ```
 
-What this does:
-- Symlinks `ystack` into `~/.local/bin/ystack`.
-- Symlinks all core `skills/*` into your detected global agent directories (`~/.agents/skills`, `~/.codex/skills`, `~/.claude/skills`, `~/.gemini/config/skills`). Pass `--targets codex,claude,cursor` to choose explicitly.
-- Because they are symlinks, editing a skill (or running `git pull`) updates every tool and project immediately.
+This symlinks `ystack` into `~/.local/bin/ystack` and symlinks `skills/*` into your detected global agent directories (`~/.agents/skills`, `~/.codex/skills`, `~/.claude/skills`, `~/.gemini/config/skills`). Pass `--targets codex,claude,cursor` to pick explicitly.
 
-## Use in any client repo
+## Use in any repo
 
 ```bash
 cd ~/Documents/code/<client-app>
 ystack init              # Creates ONLY AGENTS.md, docs/PRODUCT.md, docs/plans/
+ystack pkg apps/mobile   # Optional: scoped AGENTS.md inside a monorepo package
+ystack plan my-feature   # Optional: create docs/plans/my-feature.md
 ```
 
-Optional extras (never copies `skills/`, `packs/`, or `templates/` into client repos):
+Optional flags for `ystack init`: `--design`, `--decisions`, `--solutions`, `--claude`, `--gemini`, `--force`. `ystack` never copies `skills/`, `packs/`, or `templates/` into client repos.
 
-```bash
-ystack init --design     # Also add docs/DESIGN.md
-ystack init --claude     # Add 1-line CLAUDE.md pointer (or --gemini)
-ystack pkg apps/mobile   # Add scoped AGENTS.md inside a monorepo package
-ystack plan my-feature   # Create docs/plans/my-feature.md
-```
+## Core workflow (5 tiny skills)
 
-## Day-to-day prompts
+- **`scope`** — New client project brief → `docs/PRODUCT.md` + infra tier.
+- **`audit-plan`** — Strong planner model (e.g., Astra) hunts flaws and writes a self-contained plan in `docs/plans/<name>.md` for cold cross-model execution.
+- **`milestone`** — Builder model (e.g., Gemini or any model) runs `Implement <Initiative> M1` in a fresh chat: reads checkpoint + M1 only, stays in listed paths, verifies, collapses M1 to 1 line.
+- **`qa-verify`** — Forces real build, test, contract, and runtime proof before claiming done.
+- **`find-skill`** — Reminds agents to search for and ask before installing official/vetted upstream skills (`npx skills find` / `npx skills add`) instead of improvising specialized UI, stack, DB, or deploy guides from scratch.
 
-- **Simple fix:** “Fix `<symptom>` and verify.” *(Reads target files only.)*
-- **New project:** “Scope this project: `<brief>`.” *(`scope` skill)*
-- **Design system:** “Create `docs/DESIGN.md` for `<mood/refs/platform>`.” *(`design-system` skill)*
-- **Audit / plan:** “Audit `<feature>` for fatal flaws and plan milestones.” *(`audit-plan` skill)*
-- **Fresh chat / SSH:** “Implement `<Initiative>` M1.” *(`milestone` skill — reads checkpoint + M1 only)*
-- **Verify:** “Verify this change.” *(`qa-verify` skill)*
-- **Deploy / ship:** “Plan deployment for `small-client`.” *(or `production` — `infra-ship` skill)*
-- **Save a lesson:** “Compound that fix.” *(`compound` skill)*
-
-## Manage & grow ystack
+## Manage ystack
 
 ```bash
 ystack list                          # Show core skills & optional packs
 ystack status                        # Check CLI and global symlink health
-ystack new-skill my-skill            # Add a core skill
-ystack new-skill stack-rust --pack   # Add an optional pack
-ystack pack add stack-rust           # Enable a pack globally
-ystack pack remove stack-rust        # Remove a pack symlink
+ystack new-skill my-skill            # Scaffold a new core skill
+ystack new-skill stack-rust --pack   # Scaffold an optional pack
+ystack pack add|remove <name>        # Enable/remove a pack globally
 ystack uninstall                     # Remove ystack-owned symlinks only
 ```
 
 ## Layout
 
 - `bin/ystack` — zero-dependency Python 3 CLI
-- `skills/` — global stack-agnostic core skills (`scope`, `audit-plan`, `milestone`, `design-system`, `infra-ship`, `qa-verify`, `compound`)
-- `packs/` — optional stack, design, and infra packs (see [packs/README.md](packs/README.md))
+- `skills/` — global core skills (`scope`, `audit-plan`, `milestone`, `qa-verify`, `find-skill`)
+- `packs/` — optional stack/domain packs (see [packs/README.md](packs/README.md))
 - `templates/` — files copied on demand by `ystack init`, `pkg`, and `plan`

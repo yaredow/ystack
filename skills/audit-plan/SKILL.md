@@ -9,20 +9,22 @@ Use for feature flaw audits, substantial changes, or work spanning multiple fres
 
 ## Steps
 
-1. **Scope reads strictly:** Inspect only files, contracts, and tests directly tied to the feature. Grep `docs/SOLUTIONS.md` for relevant keywords; do not read it in full.
-2. **If auditing for flaws, hunt ruthlessly before planning:**
+1. **Scope reads strictly:** Inspect only files, contracts, and tests directly tied to the feature.
+2. **Check if a specialized skill is missing:** If planning touches a specialized domain (design system, mobile HIG, DB/RLS tuning, deployment, unfamiliar framework) with no matching skill installed, call out `find-skill` before improvising.
+3. **If auditing for flaws, hunt ruthlessly before planning:**
    - Missing or wrong authz/tenant isolation, validation, and data-integrity invariants.
    - Contract drift across client/server/mobile/database layers.
    - Race conditions, duplicate submissions, partial failures, offline/retry/timeout behavior.
    - Missing UI states (loading, empty, error, permission denied) and platform edge cases.
    - Back each finding with exact file/line or reproduction evidence. Separate **confirmed defect** from **hypothesis**.
-3. **Ask one question at a time** only for genuine product or trade-off decisions that block planning.
-4. **Slice into fresh-chat milestones (`docs/plans/<initiative>.md`):**
+4. **Ask one question at a time** only for genuine product or trade-off decisions that block planning.
+5. **Slice into fresh-chat milestones (`docs/plans/<initiative>.md`):**
    - Run `ystack plan <initiative>` if available, or write a compact file with `## Checkpoint` (date, branch, base, active, status, blockers, next action), `## Goal & boundaries`, optional `## Findings`, and `## Milestones` (each with `Paths`, `Depends on`, `Tasks`, `Exit check`, `Prompt`).
    - Order milestones by dependency and risk (fix data/security/contract faults first).
    - Size each milestone to fit cleanly in **one focused session and one branch/diff**.
-5. **Print handoff prompts:** One line per milestone: `Implement <initiative> M1`, `Implement <initiative> M2`, etc.
-6. **Link the active plan** under `Active plans` in `docs/PRODUCT.md`.
+   - **Write for cold cross-model handoff:** Assume a different builder model implements each milestone with **zero chat history**. Spell out exact interfaces/contracts, key edge cases, what **not** to touch, and exact executable verification commands so the builder never has to guess.
+6. **Print handoff prompts:** One line per milestone: `Implement <initiative> M1`, `Implement <initiative> M2`, etc.
+7. **Link the active plan** under `Active plans` in `docs/PRODUCT.md`.
 
 ## Guardrails
 

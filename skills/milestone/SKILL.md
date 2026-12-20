@@ -31,7 +31,6 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
    - Replace the top `Checkpoint` block in place (max ~8 lines): date, branch, status, blockers, exact next step.
    - Collapse a finished milestone to **one line**: `- [x] M<n> — <short outcome> (<commit/branch>, <check summary>)`. Drop verbose task prose once verified; git history holds the detail.
    - Remove the plan file (and its link in `docs/PRODUCT.md`) only after all milestones are complete and verified.
-   - If a non-obvious reusable lesson emerged, offer a 5-line `compound` capture.
 
 ## Output format
 
