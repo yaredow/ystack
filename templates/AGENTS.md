@@ -21,6 +21,12 @@ Use globally installed `ystack` skills by name (only when the task matches):
 
 Before editing, run `ystack start <plan-slug> M<n> --base <verified-ref>` or `git switch -c implementation/<plan-slug>-m<n> <verified-ref>`. Resume only a matching existing branch. Verify the branch before edits and commits. Keep planning and implementation separate. Commit by outcome with related tests and docs.
 
+## Independent review before merge
+
+The builder implements, tests and commits on the milestone branch. Mark it **ready for Codex review** or **partial**. Report the base and tip SHAs, checks, skips and risks. Stop on that branch. Never merge, push, close the milestone or start the next one as the builder.
+
+Codex reviews the complete diff against the current target in a separate review pass, traces affected callers, checks regressions and independently verifies the required tests. Resolve blockers on the same branch. Recheck any changed tip or target. Only Codex may merge and push the reviewed revision after checks pass and integration is authorized. Verify remote ancestry before marking integrated. Release requires separate approval.
+
 ## Guardrails
 
 - Require explicit authorization for changes to auth, permissions, billing, privacy, data migrations, public API contracts, or production infra.

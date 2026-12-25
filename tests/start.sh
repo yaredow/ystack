@@ -15,6 +15,10 @@ git commit -qm baseline
 git switch -qc planning/demo
 "$cli" plan demo
 grep -q 'implementation/demo-m1' docs/plans/demo.md
+for file in AGENTS.md docs/plans/demo.md; do
+  grep -q 'Never merge, push' "$file"
+  grep -q 'Only Codex may merge and push' "$file"
+done
 git add .
 git commit -qm plan
 base=$(git rev-parse HEAD)

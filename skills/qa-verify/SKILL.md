@@ -18,6 +18,10 @@ Use before closing any bug fix, UI change, or milestone.
    - **Bug fixes:** Confirm the original symptom failed before (or explain why not reproducible) and passes after, plus check one nearby regression.
 5. **Diff sanity check:** Scan `git diff` for stray debug logs, unused code, hardcoded secrets, unrequested edits, and oversized changes.
 
+## Review handoff
+
+For milestones, builder checks support **ready for Codex review**. The builder stops after committing evidence and reporting base and tip SHAs. Only Codex may merge and push after independent review, required checks and integration authorization.
+
 ## Honest reporting
 
 Capture noisy logs privately, preserve exit codes and extract only relevant failures. Record exact output summary (brief):

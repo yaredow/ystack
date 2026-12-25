@@ -30,7 +30,7 @@ Optional flags for `ystack init`: `--design`, `--decisions`, `--solutions`, `--c
 
 - **`scope`** — New client project brief → `docs/PRODUCT.md` + infra tier.
 - **`audit-plan`** — Strong planner model (e.g., Astra) hunts flaws and writes a self-contained plan in `docs/plans/<name>.md` for cold cross-model execution.
-- **`milestone`** — Builder model (e.g., Gemini or any model) runs `Implement <Initiative> M1` in a fresh chat: starts with checkpoint, boundaries and M1, stays in listed paths, verifies, collapses M1 to 1 line.
+- **`milestone`** — Builder model (e.g., Gemini or any model) runs `Implement <Initiative> M1` in a fresh chat: starts with checkpoint, boundaries and M1, stays in listed paths, verifies and hands the committed branch to Codex for independent review.
 - **`qa-verify`** — Forces real build, test, contract, and runtime proof before claiming done.
 - **`find-skill`** — Reminds agents to search for and ask before installing official/vetted upstream skills (`npx skills find` / `npx skills add`) instead of improvising specialized UI, stack, DB, or deploy guides from scratch.
 
@@ -39,6 +39,14 @@ Fill generated placeholders before handing off. Include the plan path and milest
 ## Start a milestone
 
 After approval, fetch and verify the base contains the committed plan and all dependencies. Use `ystack start my-feature M1 --base planning/my-feature` to create and switch to `implementation/my-feature-m1`. This refuses dirty worktrees, missing plans and existing local or fetched milestone branches. Review the checkpoint separately for authorization and scope. Resume by switching to the verified existing branch. Commit independently reviewable changes with their tests and documentation.
+
+## Independent review before merge
+
+The builder implements, tests and commits on the milestone branch. Mark it **ready for Codex review** or **partial**. Report the base and tip SHAs, checks, skips and risks. Stop on that branch. Never merge, push, close the milestone or start the next one as the builder.
+
+Codex reviews the complete diff against the current target in a separate review pass, traces affected callers, checks regressions and independently verifies the required tests. Resolve blockers on the same branch. Recheck any changed tip or target. Only Codex may merge and push the reviewed revision after checks pass and integration is authorized. Verify remote ancestry before marking integrated. Release requires separate approval.
+
+These are agent instructions. The CLI does not restrict Git permissions or enforce branch protection.
 
 ## Manage ystack
 

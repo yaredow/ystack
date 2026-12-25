@@ -3,7 +3,7 @@
 ## Checkpoint
 
 - **Updated:** YYYY-MM-DD · **Branch:** `<branch>` · **Base:** `<commit>`
-- **Active:** `M1` · **Status:** `ready | in progress | blocked | partial`
+- **Active:** `M1` · **Status:** `ready | in progress | blocked | partial | ready for Codex review | integrated`
 - **Completed:** none *(collapse finished milestones to 1 line below)*
 - **Blockers / decisions pending:** none
 - **Next action:** `<first file, command, or check>`
@@ -11,6 +11,12 @@
 - **Authorization:** `<planning only unless granted, approved scope and unresolved gates>`
 
 New milestone: run `ystack start <slug> M<n> --base <verified-ref>` before edits. Confirm the exact branch. Resume only the existing matching branch.
+
+## Independent review before merge
+
+The builder implements, tests and commits on the milestone branch. Mark it **ready for Codex review** or **partial**. Report the base and tip SHAs, checks, skips and risks. Stop on that branch. Never merge, push, close the milestone or start the next one as the builder.
+
+Codex reviews the complete diff against the current target in a separate review pass, traces affected callers, checks regressions and independently verifies the required tests. Resolve blockers on the same branch. Recheck any changed tip or target. Only Codex may merge and push the reviewed revision after checks pass and integration is authorized. Verify remote ancestry before marking integrated. Release requires separate approval.
 
 ## Goal & boundaries
 
@@ -45,6 +51,6 @@ New milestone: run `ystack start <slug> M<n> --base <verified-ref>` before edits
   - **Exit check:** `<exact command or runtime proof>`
   - **Prompt:** `Implement <Initiative> M2`
 
-<!-- When a milestone passes, collapse it to ONE line so later chats stay cheap:
+<!-- After Codex verifies integration, collapse it to ONE line so later chats stay cheap:
 - [x] M1 — Short outcome (branch/commit, checks passed)
 -->

@@ -25,6 +25,7 @@ Use for feature flaw audits, substantial changes, or work spanning multiple fres
    - Specify the verified base and a new `implementation/<plan-slug>-m<n>` branch per milestone. Include branch creation before edits in builder prompts.
    - Size each milestone to fit cleanly in **one focused session and one branch/diff**.
    - **Write for cold cross-model handoff:** Assume a different builder model implements each milestone with **zero chat history**. Spell out exact interfaces/contracts, key edge cases, what **not** to touch, and exact executable verification commands so the builder never has to guess.
+   - Explicitly assign the builder to test, commit, report base and tip SHAs and stop on the milestone branch. No merge or push by the builder. Reserve integration for Codex after independent review, verification and authorization.
 6. **Print handoff prompts:** One line per milestone: `Implement <initiative> M1`, `Implement <initiative> M2`, etc.
 7. **Link the active plan** in the existing roadmap or `docs/PRODUCT.md`.
 

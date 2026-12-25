@@ -28,12 +28,13 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
 3. **Flaw check + verify:**
    - Follow the `qa-verify` skill for the milestone's exit check and nearby regressions.
    - Briefly review your own diff adversarially for missing validation, contract mismatches, error states, and leaked secrets. Report proof, not "looks good."
-4. **Compact checkpoint (keep future chats cheap!):**
+4. **Builder handoff — stop before merge**
    - Replace the top `Checkpoint` block in place (max ~8 lines): date, branch, status, blockers, exact next step.
-   - Collapse a finished milestone to **one line**: `- [x] M<n> — <short outcome> (<commit/branch>, <check summary>)`. Preserve decisions, failure evidence and open checks in linked records before shortening.
-   - Commit each independently reviewable outcome with its tests and records. Split large changes by purpose or rollback boundary. Follow local integration rules.
-   - Follow repository closure rules or archive the plan and update its index only after all milestones are complete and verified.
+   - Commit scoped changes, tests and evidence. Mark **ready for Codex review** or **partial**. Leave the box open. Stop on the milestone branch. The builder must never merge, push, archive or start the next milestone.
+5. **Codex review and integration — separate from implementation**
+   - Review the full diff and history against the current target. Check scope, callers, security, contracts and failure paths. Independently run required checks. Keep blockers on the same branch and re-review fixes. Recheck if the tip or target moves.
+   - Only Codex may merge and push the reviewed revision after checks pass and integration is authorized. Verify remote ancestry before marking integrated. Then condense the entry to one line with evidence. Archive only after all milestones pass.
 
 ## Output format
 
-Keep the final reply brief: changed files, checks run + pass/fail/skipped, remaining risks or blockers, and the exact prompt for the next milestone.
+Keep the final reply brief: branch, base and tip SHAs, changed files, checks passed/failed/skipped, risks and the next review action.
