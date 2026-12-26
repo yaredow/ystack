@@ -21,7 +21,7 @@ Use for feature flaw audits, substantial changes, or work spanning multiple fres
 5. **Slice into fresh-chat milestones (`docs/plans/<initiative>.md`):**
    - Run `ystack plan <initiative>` if available, or write a compact file with `## Checkpoint` (date, branch, base, active, status, blockers, next action), `## Goal & boundaries`, optional `## Findings`, and `## Milestones` (each with `Contract`, `Evidence`, `Paths`, `Depends on`, `Tasks`, `Exit check`, `Prompt`).
    - Record authorization. For bugs include reproduction and regression. For UI include approved reference, states, viewport and visual checks. Block unresolved design choices.
-   - Order milestones by dependency and risk (fix data/security/contract faults first).
+   - Apply `clean-code` when planning implementation. Identify existing code to reuse, a focused baseline and how to verify the simplified result. Prioritize data, security and contract faults when ordering milestones by dependency and risk.
    - Specify the verified base and a new `implementation/<plan-slug>-m<n>` branch per milestone. Include branch creation before edits in builder prompts.
    - Size each milestone to fit cleanly in **one focused session and one branch/diff**.
    - **Write for cold cross-model handoff:** Assume a different builder model implements each milestone with **zero chat history**. Spell out exact interfaces/contracts, key edge cases, what **not** to touch, and exact executable verification commands so the builder never has to guess.

@@ -10,7 +10,7 @@ Use globally installed `ystack` skills by name (only when the task matches):
 
 | Request | Use |
 | --- | --- |
-| Simple bug or UI tweak (clear cause, low risk) | Target files + package `AGENTS.md` if present. Fix, verify, stop. |
+| Implement or review a feature, bug fix or refactor | Apply `clean-code` before edits and to the final diff. For a small fix, read the package rules, fix, verify and stop. |
 | New project or client brief | `scope` skill |
 | Audit a feature or plan work for another model to implement | `audit-plan` skill |
 | "Implement `<initiative>` M`<n>`" / "Resume `<initiative>`" | `milestone` skill + checkpoint & active milestone only |

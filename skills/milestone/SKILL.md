@@ -1,11 +1,11 @@
 ---
 name: milestone
-description: Execute or resume a single named milestone cleanly in a fresh chat with minimal token usage, scoped reads, verification, and a compact checkpoint.
+description: Implement, resume or independently review one named milestone with scoped reads, verification and a compact handoff.
 ---
 
 # Run Milestone
 
-Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
+Use for milestone implementation, resumption and independent review. Load the global `clean-code` skill before editing or reviewing.
 
 ## Token discipline (mandatory)
 
@@ -23,7 +23,7 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
    - `"Resume"` preserves prior scope (including planning-only). `"Implement <X> M<n>"` authorizes only `M<n>`.
 2. **Execute tightly:**
    - Stay inside the milestone's listed `Paths` plus required handoff records. If you must touch outside paths or cross an unapproved guardrail (auth, billing, migrations, public contracts, prod infra), pause and ask.
-   - **Smallest diff first:** no speculative refactors, extra layers, or drive-by edits.
+   - Keep the diff focused. Apply `clean-code` to remove unnecessary layers and unrelated changes before final verification.
    - **Two-failure cap:** after 2 failed fixes sharing the same assumption, stop patching, write down the assumption, and test it directly.
 3. **Flaw check + verify:**
    - Follow the `qa-verify` skill for the milestone's exit check and nearby regressions.
@@ -32,7 +32,7 @@ Use for requests like `"Implement <initiative> M1"` or `"Resume <initiative>"`.
    - Replace the top `Checkpoint` block in place (max ~8 lines): date, branch, status, blockers, exact next step.
    - Commit scoped changes, tests and evidence. Mark **ready for Codex review** or **partial**. Leave the box open. Stop on the milestone branch. The builder must never merge, push, archive or start the next milestone.
 5. **Codex review and integration — separate from implementation**
-   - Review the full diff and history against the current target. Check scope, callers, security, contracts and failure paths. Independently run required checks. Keep blockers on the same branch and re-review fixes. Recheck if the tip or target moves.
+   - Apply the independent review section of `clean-code` to the full diff and history against the current target. Check scope, callers, security, contracts and failure paths. Independently run required checks. Keep blockers on the same branch and re-review fixes. Recheck if the tip or target moves.
    - Only Codex may merge and push the reviewed revision after checks pass and integration is authorized. Verify remote ancestry before marking integrated. Then condense the entry to one line with evidence. Archive only after all milestones pass.
 
 ## Output format

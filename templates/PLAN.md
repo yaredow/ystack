@@ -12,6 +12,8 @@
 
 New milestone: run `ystack start <slug> M<n> --base <verified-ref>` before edits. Confirm the exact branch. Resume only the existing matching branch.
 
+Apply the global `clean-code` standard during implementation and independent review. Establish a baseline, reuse existing behavior, simplify the diff and rerun affected checks with `qa-verify`.
+
 ## Independent review before merge
 
 The builder implements, tests and commits on the milestone branch. Mark it **ready for Codex review** or **partial**. Report the base and tip SHAs, checks, skips and risks. Stop on that branch. Never merge, push, close the milestone or start the next one as the builder.

@@ -5,7 +5,7 @@ description: Verify changes with concrete build, test, contract, and runtime/vis
 
 # QA Verify
 
-Use before closing any bug fix, UI change, or milestone.
+Use before closing any bug fix, UI change, or milestone. Apply the global `clean-code` skill to the full change. In review-only mode, report issues without editing.
 
 ## Verify in layers (run what applies)
 
@@ -16,7 +16,8 @@ Use before closing any bug fix, UI change, or milestone.
    - **API / backend:** Hit the real changed endpoint(s) locally/in test (happy path, invalid input, unauthorized access, missing record).
    - **Web / mobile UI:** Open the real app/browser/simulator when tools exist. Exercise the changed flow, inspect console/runtime logs, check loading/empty/error states, and inspect screenshots for layout regressions.
    - **Bug fixes:** Confirm the original symptom failed before (or explain why not reproducible) and passes after, plus check one nearby regression.
-5. **Diff sanity check:** Scan `git diff` for stray debug logs, unused code, hardcoded secrets, unrequested edits, and oversized changes.
+5. **Risk checks** — For changes to shared state or external effects, test relevant integration boundaries, retries and failures. Use race detection where supported for concurrent code.
+6. **Final diff review** — Check for secrets, scope drift, duplicate rules and unnecessary layers across the full change. Rerun affected checks after any edits. Compare results with the baseline.
 
 ## Review handoff
 

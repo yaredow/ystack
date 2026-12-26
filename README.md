@@ -26,10 +26,11 @@ ystack plan my-feature   # Optional: create docs/plans/my-feature.md
 
 Optional flags for `ystack init`: `--design`, `--decisions`, `--solutions`, `--claude`, `--gemini`, `--force`. `ystack` never copies `skills/`, `packs/`, or `templates/` into client repos.
 
-## Core workflow (5 tiny skills)
+## Core workflow
 
 - **`scope`** — New client project brief → `docs/PRODUCT.md` + infra tier.
 - **`audit-plan`** — Strong planner model (e.g., Astra) hunts flaws and writes a self-contained plan in `docs/plans/<name>.md` for cold cross-model execution.
+- **`clean-code`** — [Shared engineering standard](skills/clean-code/SKILL.md) for baseline checks, reuse, simplification and independent review. The planning, milestone and verification skills reference it directly.
 - **`milestone`** — Builder model (e.g., Gemini or any model) runs `Implement <Initiative> M1` in a fresh chat: starts with checkpoint, boundaries and M1, stays in listed paths, verifies and hands the committed branch to Codex for independent review.
 - **`qa-verify`** — Forces real build, test, contract, and runtime proof before claiming done.
 - **`find-skill`** — Reminds agents to search for and ask before installing official/vetted upstream skills (`npx skills find` / `npx skills add`) instead of improvising specialized UI, stack, DB, or deploy guides from scratch.
@@ -62,6 +63,6 @@ ystack uninstall                     # Remove ystack-owned symlinks only
 ## Layout
 
 - `bin/ystack` — zero-dependency Python 3 CLI
-- `skills/` — global core skills (`scope`, `audit-plan`, `milestone`, `qa-verify`, `find-skill`)
+- `skills/` — global core skills (`scope`, `audit-plan`, `clean-code`, `milestone`, `qa-verify`, `find-skill`)
 - `packs/` — optional stack/domain packs (see [packs/README.md](packs/README.md))
 - `templates/` — files copied on demand by `ystack init`, `pkg`, and `plan`
