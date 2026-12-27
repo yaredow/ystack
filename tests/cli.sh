@@ -64,6 +64,14 @@ echo custom > app/AGENTS.md
 "$cli" init app --product
 test -s app/docs/PRODUCT.md
 test "$(cat app/AGENTS.md)" = custom
+mkdir -p restricted/docs
+echo custom > restricted/AGENTS.md
+chmod 600 restricted/docs
+if [ ! -x restricted/docs ]; then
+  reject "$cli" init restricted --product --force
+  test "$(cat restricted/AGENTS.md)" = custom
+fi
+chmod 700 restricted/docs
 ln -s missing app/docs/DESIGN.md
 reject "$cli" init app --design --force
 test "$(cat app/AGENTS.md)" = custom

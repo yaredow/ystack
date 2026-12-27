@@ -290,7 +290,8 @@ def cmd_init(args: argparse.Namespace) -> None:
         writable = path
         while not writable.exists():
             writable = writable.parent
-        if not os.access(writable, os.W_OK):
+        mode = os.W_OK | os.X_OK if writable.is_dir() else os.W_OK
+        if not os.access(writable, mode):
             sys.exit(f"Cannot write to {writable}")
 
     print(f"init: {dest}")
