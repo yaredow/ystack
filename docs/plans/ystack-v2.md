@@ -2,16 +2,16 @@
 
 ## Checkpoint
 
-- 2026-12-27 · M1 ready for independent Codex review · target master at e9b3bb6 (local, remote unverified)
-- Authorization — owner approved everyday vs milestone separation and implementation. No integration or release.
+- 2026-12-27 · M1 fixes ready for independent Codex review · local and shared master verified at e9b3bb6.
+- Authorization — owner approved fixes, local merge after review and cleanup of obsolete V1 links after merge. No push or release.
 - Branch — implementation/ystack-v2-m1 from planning/ystack-v2 at 3bb05fe.
-- Evidence — list, status, sh tests/start.sh, sh tests/cli.sh and diff checks passed. V2 linked 4/4 in temporary HOME only. Live links still point to V1.
-- Walkthrough — planning-only resumes stay in planning, missing prerequisites block edits and reviews leave checkpoints unchanged. No independent agent runs yet.
-- Next — review against current master, including upgrade behavior and handoff boundaries. Verify shared refs before integration.
+- Evidence — list, status, sh tests/start.sh, sh tests/cli.sh and diff checks passed. Tested V1 upgrade across four temporary targets and CLI tests with a fifth core skill.
+- Behavior — separate V1 and V2 agents exercised seven prompts in disposable repositories. Both preserved planning-only resumes, blocked M2 and reported missing proof as partial. V2 initially edited on a planning branch for a routine fix. Updated the rules and confirmed the retest used a fix branch.
+- Next — review fixes against current master before local merge. Keep remote integration open until push approval and ancestry verification.
 
 ## Goal & boundaries
 
-Keep daily engineering lightweight and preserve cold handoffs for larger changes. No new dependencies, third-party installs, changes to live agent directories or client migrations.
+Keep daily engineering lightweight and preserve cold handoffs for larger changes. No new dependencies, third-party installs or client migrations. Limit live changes to the approved V1 link cleanup.
 
 ## M1 — Engineering defaults and resumable milestones
 
@@ -22,4 +22,4 @@ Keep daily engineering lightweight and preserve cold handoffs for larger changes
 
 ## Instruction footprint
 
-Matched o200k_base counts against e9b3bb6 using the client AGENTS template plus the same skills for each version. Fix (clean-code) 1177 → 632, audit (audit-plan) 1354 → 593, review (clean-code and qa-verify) 1668 → 986, milestone (review set plus milestone and retry-safety M1 plan) 2924 → 1736. Omitted optional V1 findings and M2 onward. Excludes discovery metadata, source, tools and responses. See tests/scenarios.md for behavioral evaluation.
+Historical measurements for f6da9a1 before review fixes. Matched o200k_base counts against e9b3bb6 using the client AGENTS template plus the same skills for each version. Fix (clean-code) 1177 → 632, audit (audit-plan) 1354 → 593, review (clean-code and qa-verify) 1668 → 986, milestone (review set plus milestone and retry-safety M1 plan) 2924 → 1736. Omitted optional V1 findings and M2 onward. Excludes discovery metadata, source, tools and responses. See tests/scenarios.md for behavioral evaluation.

@@ -15,6 +15,15 @@ git commit -qm baseline
 git switch -qc planning/demo
 "$cli" plan demo
 grep -q 'implementation/demo-m1' docs/plans/demo.md
+for file in AGENTS.md docs/plans/demo.md; do
+  grep -q 'independent Codex review' "$file"
+  grep -q 'Only Codex may integrate' "$file"
+  grep -q 'required checks pass' "$file"
+  grep -qi 'recheck.*tip.*target' "$file"
+  grep -qi 'verify remote ancestry' "$file"
+done
+grep -q 'Builders never merge or push' docs/plans/demo.md
+grep -q 'Implementation base.*Pending' docs/plans/demo.md
 test -f app/AGENTS.md
 test ! -e docs/PRODUCT.md
 git add .
@@ -34,7 +43,19 @@ git add docs
 git commit -qm linked
 git switch -q planning/demo
 reject M1 --base linked-plan
-touch local
+# Git normally overwrites ignored files that are tracked on the new base.
+git switch -qc tracked-local
+echo tracked > local
+git add -f local
+git commit -qm tracked
+git switch -q planning/demo
+echo /local >> .git/info/exclude
+echo private > local
+test -z "$(git status --porcelain)"
+reject M1 --base tracked-local
+test "$(cat local)" = private
+test -z "$(git branch --list implementation/demo-m1)"
+echo '!/local' >> .git/info/exclude
 reject M1 --base HEAD
 test -f local
 mv local .git/local

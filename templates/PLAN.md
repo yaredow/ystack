@@ -4,7 +4,8 @@
 
 - **Updated** YYYY-MM-DD · **Active** M1 · **Status** planning
 - **Authorization** Planning only. Record approved scope and any remaining gates.
-- **Target / base** `<target ref>` / `<verified commit>`
+- **Planning target** `<target ref and revision>`
+- **Implementation base** Pending until branch creation
 - **Branch** `implementation/<slug>-m1`
 - **Decisions / blockers** <durable decisions, dependencies and unresolved questions>
 - **Evidence** <results, skipped checks and relevant links>
@@ -23,6 +24,8 @@
 
 ## Handoff
 
-Resume preserves the recorded stage. Planning and review grant no implementation authority.
+Resume preserves the recorded stage. Planning and review grant no implementation authority. An explicit owner request to implement M<n> supersedes planning-only status for that milestone alone. Resolve outstanding approval gates first.
 
-For approved builds, verify dependencies are integrated. Start from a base containing the plan with `ystack start <slug> M<n> --base <ref>` or equivalent Git branch creation. Resume builds on the verified existing branch. Preserve authorization when updating the checkpoint. Run exit checks, flag missing proof as partial, commit and stop for independent Codex review with base, tip and evidence. No builder merge or push.
+- Verify integrated dependencies and a base containing them and the committed plan. Run `ystack start <slug> M<n> --base <ref>` or `git switch --no-overwrite-ignore -c implementation/<slug>-m<n> <commit>`. Resume only on the verified existing branch.
+- Record approval and the actual starting commit on that branch before implementation. Preserve both on resume. Run exit checks, mark missing proof partial, commit and stop for independent Codex review with base, tip and evidence. Builders never merge or push.
+- Only Codex may integrate the reviewed revision after required checks pass and the owner authorizes integration. Recheck if the tip or target moves. Confirm push authority separately. Verify remote ancestry before marking integrated. Release requires separate approval.

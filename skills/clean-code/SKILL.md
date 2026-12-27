@@ -5,7 +5,7 @@ description: Use for everyday implementation, debugging, refactoring and simplif
 
 # Everyday engineering
 
-Follow local rules. Check the branch and working tree, preserve existing work and identify the observable outcome. A focused change needs no plan or checkpoint. Investigation alone authorizes no edits.
+Follow local rules. Check the branch and working tree, preserve existing work and identify the observable outcome. Keep implementation off planning and unrelated branches. For routine work use the project's normal branch policy without a plan or checkpoint. Investigation alone authorizes no edits.
 
 Get explicit approval for changes to authentication, permissions, privacy, billing, migrations, public contracts or production infrastructure. Merge, push and release each require owner authorization.
 

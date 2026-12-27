@@ -18,7 +18,7 @@ Match evidence to the claim. Use project commands and a safe test environment. R
 
 ## Independent review
 
-Compare the full outgoing diff and history against the current target. Read the tests, trace callers and verify required checks independently. Look for missing cases, duplicated policy and needless public surface.
+Compare the full outgoing diff and history against the current target. Read the tests, trace callers and verify required checks independently. Check approved scope, authorization, secrets, contract compatibility and failure paths. Look for missing cases, duplicated policy and needless public surface.
 
 For each suspected regression, identify a reachable input, compare with the base and check for safeguards elsewhere. Report confirmed blockers first with location, impact and correction. Separate existing issues, uncertainty and optional simplifications. Say when no blockers were found.
 

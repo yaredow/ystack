@@ -19,6 +19,6 @@ For a local change, a short approach in chat usually suffices. For a requested d
 
 - Split by independently verifiable outcomes. Order by actual dependencies and risk. Keep tightly coupled changes together when splitting would leave a broken contract.
 - Give each milestone its allowed edits, existing behavior to reuse, interfaces and failure cases, prerequisite outcomes and exact exit checks. Include reproduction or visual acceptance criteria where relevant.
-- Record the target, branch, current authority, open decisions and next action. Link existing evidence. Keep enough context to proceed without chat history.
+- Record the target ref and revision seen during planning, intended branch, current authority, open decisions and next action. Leave the implementation base pending until the plan is committed. Link existing evidence. Keep enough context to proceed without chat history.
 - Identify changes needing owner approval, especially authentication, permissions, privacy, billing, migrations, public contracts and production infrastructure.
 - Hand off the plan path and active milestone. Planning grants no implementation authority. The base must contain the committed plan before a milestone starts.

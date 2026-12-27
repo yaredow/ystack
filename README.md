@@ -29,14 +29,16 @@ Optional project setup from the project root:
 
 ## When work spans sessions
 
-1. Ask for a plan. `ystack plan retry-safety` scaffolds `docs/plans/retry-safety.md`. Fill in the checkpoint and duplicate the milestone section only for additional outcomes. Commit the plan to the intended base.
-2. After approval, a fresh chat can start with “Implement retry-safety M1 from docs/plans/retry-safety.md”. The builder checks dependencies and runs `ystack start retry-safety M1 --base <verified-ref>`. For interrupted work, ask to resume from the checkpoint on the existing branch.
+1. Ask for a plan. `ystack plan retry-safety` scaffolds `docs/plans/retry-safety.md`. Fill in the checkpoint and duplicate the milestone section only for additional outcomes. Record the target revision seen during planning and commit the plan. Leave the implementation base pending.
+2. After approval, a fresh chat can start with “Implement retry-safety M1 from docs/plans/retry-safety.md”. The builder checks dependencies and runs `ystack start retry-safety M1 --base <verified-ref>`. On the verified branch the builder records approval and the actual starting commit. For interrupted work, ask to resume from the checkpoint on the existing branch.
 3. The builder commits and stops. Request an independent Codex review against the current target. Resolve blockers on the branch. Authorize integration separately.
 
-`start` checks the worktree, base commit, regular plan file and local or fetched branch collisions. It creates and verifies the branch. The agent must check plan content, dependency completion, current refs and authorization. Git permissions remain unchanged.
+`start` checks the worktree, base commit, regular plan file and local or fetched branch collisions. It refuses to overwrite conflicting ignored files and verifies the new branch. The agent must check plan content, dependency completion, current refs and authorization. Git permissions remain unchanged.
 
 ## Maintaining ystack
 
 Use `ystack list` for available skills and packs. `ystack new-skill <name>` scaffolds a core skill. Use `--pack` for opt-in guidance. Keep runtime dependencies in the Python standard library.
+
+Each `SKILL.md` starts with a `---` block containing exactly one `name: value` matching its directory and one `description: value` on separate lines. Blank lines and full-line comments are allowed. Use plain text starting with a letter, digit, underscore or `<`. Quote values containing a colon followed by whitespace, a trailing colon or a space before `#`. Use single quotes (double internal apostrophes) or double quotes without escapes. Block scalars and continuation lines are unsupported.
 
 Run `sh tests/start.sh` and `sh tests/cli.sh` for isolated Git, scaffolding and installation checks. Use [behavior scenarios](tests/scenarios.md) for changes to skill instructions.

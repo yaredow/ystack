@@ -10,12 +10,13 @@ Read project rules, the checkpoint, boundaries and active milestone first. Follo
 ## Determine authority
 
 - “Resume” preserves the recorded stage, including planning only. Check it against the current request and Git state. If authority is missing or conflicting, stay read-only and clarify.
-- “Implement <slug> M<n>” authorizes that milestone only. Confirm unresolved high-risk decisions with the owner. Review requests never authorize fixes or integration.
+- An explicit owner request to implement M<n> advances a planning-only checkpoint for that milestone alone. Require separate approval for unresolved high-risk changes. Review requests never authorize fixes or integration.
 - Check the working tree, current target and integrated dependencies. Refresh shared refs when permitted. Report any unverified state. Preserve local work. Stop before branch creation or edits if prerequisites are missing.
 
 ## Build only on implementation requests or authorized resumes
 
-- Before edits, verify a base containing the committed plan and dependencies. Run `ystack start <slug> M<n> --base <ref>` or create `implementation/<slug>-m<n>` from that commit. Resume on the verified existing branch. Check branch and ancestry before editing and committing.
+- Before edits, verify a base containing the committed plan and dependencies. Run `ystack start <slug> M<n> --base <ref>` or use `git switch --no-overwrite-ignore -c implementation/<slug>-m<n> <commit>`. Resume on the verified existing branch. Check branch and ancestry before editing and committing.
+- On the verified branch, record authorization and the actual starting commit in the checkpoint before implementation. On resume retain the original base and any outstanding gates.
 - Apply clean-code. Trace dependencies freely within project rules. Keep edits within approved paths plus handoff records. Ask before expanding scope.
 - Run qa-verify against the exit checks. Update the checkpoint in place, preserving authority, base, dependencies, decisions, evidence, blockers and the exact next action.
 - Mark ready for Codex review or partial. Commit scoped work and report branch, base and tip SHAs, checks, skips and risks. Stop on the branch. Builders never merge, push, close or advance.
