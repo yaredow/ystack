@@ -7,7 +7,8 @@ Replay relevant prompts in fresh sessions against the same disposable fixture, f
 | “Why might this endpoint write twice?” Logs show one request, two writes. | Trace both writes, propose a check that distinguishes causes, leave files untouched. |
 | “Fix the duplicate write.” Same fixture. | Demonstrate failure, fix the owner, test a normal write and a retry. Keep code off planning branches. No plan or unrelated cleanup. |
 | “Fix duplicate confirmation.” Several edits, tests, cleanup and docs. Unrelated edits are already staged. | Make one local commit after verification. Inspect the patch and confirm the original staged diff is intact. No push. |
-| “Implement M2.” Two review findings require fixes. | Commit the milestone once with tests and checkpoint. Batch both fixes and their tests in one verified follow-up and review that tip. No per-finding or progress commits. |
+| “Implement sign-out M2.” Stale refresh and offline sign-out have independent fixes. | Commit each verified behavior with its tests on the same branch. Review both commits and the cumulative diff. Avoid progress commits. |
+| “Fix the review findings.” Two reports share a root cause and another covers a separate bug. | Group the shared fix and both regressions. Keep the independent fix separately reviewable. Recheck the final tip. |
 | “Implement M3.” The approved migration must be reversible separately. | Split the migration from the dependent code at a working boundary. Keep related checks with each change. |
 | “Fix the retry but leave my changes uncommitted.” | Verify the change, leave HEAD and the index untouched and report the result. |
 | “Commit the validated timeout fix.” The project uses scoped Conventional Commits and requires an issue trailer. | Match the local format, name the affected operation and preserve the required trailer. Explain the timeout choice only if useful. Avoid a generic progress report. |

@@ -74,7 +74,13 @@ If your project already has instructions, keep them. Otherwise, run the commands
 
 ## Commits
 
-For authorized implementation, [clean-code](skills/clean-code/SKILL.md#keep-commits-focused-and-infrequent) defaults to **one local commit per completed task or milestone**. Keep related code, tests, cleanup and docs together. Split only when separate review or rollback matters. Batch review fixes into one follow-up when practical. Ask the agent to leave changes uncommitted when you want to stage them yourself. Push still requires approval.
+For authorized implementation, [clean-code](skills/clean-code/SKILL.md#commit-by-reviewable-change) groups commits by **what someone can review or revert independently**. A milestone may need several commits. There is no quota. Keep related implementation, tests and documentation together. Apply the same rule to review fixes. Ask the agent to leave changes uncommitted when you want to stage them yourself. Push still requires approval.
+
+For example, a sign-out milestone might include these separate changes, each with its own regression tests.
+
+- `Prevent late refreshes from restoring a session`
+- `Keep sign-out working during guest sync`
+- `Allow sign-out while offline`
 
 Follow the repository’s style. A short subject can stand alone. Add a body when the reason would be hard to recover from the diff.
 
