@@ -51,16 +51,33 @@ def is_owned_link(path: Path) -> bool:
 
 
 def skill_description(skill_md: Path) -> str:
-    """Read ystack's plain, single-line frontmatter fields."""
-    text = skill_md.read_text(encoding="utf-8")
-    header = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    """Accept only the two single-line fields documented in README."""
+    lines = skill_md.read_text(encoding="utf-8").splitlines()
+    error = f"Expected matching name and one-line description in {skill_md}"
+    if not lines or lines[0] != "---":
+        sys.exit(error)
     fields = {}
-    if header:
-        fields = dict(re.findall(r"^(name|description):[ \t]*(.*)$", header[1], re.M))
-    desc = fields.get("description", "").strip()
-    if fields.get("name") != skill_md.parent.name or not desc or desc in ("|", ">"):
-        sys.exit(f"Expected matching name and one-line description in {skill_md}")
-    return desc
+    for line in lines[1:]:
+        if line == "---":
+            break
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        key, _, value = line.partition(": ")
+        value = value.strip()
+        if key not in ("name", "description") or key in fields or not value:
+            sys.exit(error)
+        if re.fullmatch(r"'(?:[^']|'')*'", value):
+            value = value[1:-1].replace("''", "'")
+        elif re.fullmatch(r'"[^"\\]*"', value):
+            value = value[1:-1]
+        elif not re.match(r"[\w<]", value) or re.search(r":(\s|$)|\s#", value):
+            sys.exit(error)
+        fields[key] = value
+    else:
+        sys.exit(error)
+    if fields.get("name") != skill_md.parent.name or not fields.get("description", "").strip():
+        sys.exit(error)
+    return fields["description"]
 
 
 def discover_modules(base: Path) -> list[tuple[str, Path, str]]:
@@ -117,21 +134,28 @@ def check_output(root: Path, path: Path) -> None:
         sys.exit(f"Refusing linked output or path outside {root}: {path}")
 
 
-def copy_template(src_name: str, dst: Path, *, force: bool, replacements: dict[str, str] | None = None) -> str:
-    if dst.is_symlink():
-        sys.exit(f"Refusing linked output: {dst}")
-    src = TEMPLATES_DIR / src_name
+def read_template(name: str) -> str:
+    src = TEMPLATES_DIR / name
     if not src.is_file():
         sys.exit(f"Missing template: {src}")
+    return src.read_text(encoding="utf-8")
+
+
+def write_output(dst: Path, content: str, *, force: bool) -> str:
+    if dst.is_symlink():
+        sys.exit(f"Refusing linked output: {dst}")
     if dst.exists() and not force:
         return "exists (skipped)"
-    content = src.read_text(encoding="utf-8")
-    if replacements:
-        for old, new in replacements.items():
-            content = content.replace(old, new)
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(content, encoding="utf-8")
     return "created"
+
+
+def obsolete_core_links(tdir: Path) -> list[Path]:
+    # Only V1's exact, now dangling links qualify. Preserve enabled packs.
+    links = [tdir / name for name in ("scope", "find-skill")]
+    return [link for link in links if link.is_symlink() and not link.exists()
+            and os.readlink(link) == str(SKILLS_DIR / link.name)]
 
 
 def cmd_install(args: argparse.Namespace) -> None:
@@ -146,12 +170,9 @@ def cmd_install(args: argparse.Namespace) -> None:
 
     for tname, tdir in targets:
         print(f"[{tname}] {tdir}")
-        # V1 linked these as core skills. Leave enabled packs and foreign links alone.
-        for name in ("scope", "find-skill"):
-            old = tdir / name
-            if old.is_symlink() and os.readlink(old) == str(SKILLS_DIR / name) and not old.exists():
-                old.unlink()
-                print(f"  {name:16s} removed obsolete core link")
+        for old in obsolete_core_links(tdir):
+            old.unlink()
+            print(f"  {old.name:16s} removed obsolete core link")
         for sname, spath, _ in skills:
             status = ensure_link(spath, tdir / sname)
             print(f"  {sname:16s} {status}")
@@ -200,6 +221,10 @@ def cmd_status(_: argparse.Namespace) -> None:
         installed_packs = sorted(set(owned) & pack_names)
         print(f"[{tname}] {tdir}")
         print(f"  core:  {len(core_names) - len(missing)}/{len(core_names)} linked" + (f" (missing: {', '.join(missing)})" if missing else ""))
+        obsolete = obsolete_core_links(tdir)
+        if obsolete:
+            names = ", ".join(link.name for link in obsolete)
+            print(f"  obsolete core links: {names} (run ystack install --targets {tname})")
         if installed_packs:
             print(f"  packs: {', '.join(installed_packs)}")
 
@@ -241,25 +266,37 @@ def cmd_pack(args: argparse.Namespace) -> None:
 
 def cmd_init(args: argparse.Namespace) -> None:
     dest = Path(args.dir).resolve()
-    dest.mkdir(parents=True, exist_ok=True)
-    docs = [name for name in ("product", "design", "decisions", "solutions") if getattr(args, name)]
-    if docs:
-        check_output(dest, dest / "docs")
-    print(f"init: {dest}")
-    print(f"  AGENTS.md        {copy_template('AGENTS.md', dest / 'AGENTS.md', force=args.force)}")
-    for name in docs:
-        out = f"{name.upper()}.md"
-        print(f"  docs/{out:11s} {copy_template(out, dest / 'docs' / out, force=args.force)}")
+    outputs = {dest / "AGENTS.md": read_template("AGENTS.md")}
+    for name in ("product", "design", "decisions", "solutions"):
+        if getattr(args, name):
+            filename = f"{name.upper()}.md"
+            outputs[dest / "docs" / filename] = read_template(filename)
+    for name in ("claude", "gemini"):
+        if getattr(args, name):
+            outputs[dest / f"{name.upper()}.md"] = "Read AGENTS.md.\n"
 
-    for flag, fname in [(args.claude, "CLAUDE.md"), (args.gemini, "GEMINI.md")]:
-        if flag:
-            target = dest / fname
-            check_output(dest, target)
-            if target.exists() and not args.force:
-                print(f"  {fname:16s} exists (skipped)")
-            else:
-                target.write_text("Read AGENTS.md.\n", encoding="utf-8")
-                print(f"  {fname:16s} created")
+    # Validate the entire request before --force can replace any custom rules.
+    for path in outputs:
+        if path.parent != dest:
+            check_output(dest, path.parent)
+        check_output(dest, path)
+        if path.parent.exists() and not path.parent.is_dir():
+            sys.exit(f"Expected directory: {path.parent}")
+        if path.exists():
+            if not path.is_file():
+                sys.exit(f"Expected regular file: {path}")
+            if not args.force:
+                continue
+        writable = path
+        while not writable.exists():
+            writable = writable.parent
+        if not os.access(writable, os.W_OK):
+            sys.exit(f"Cannot write to {writable}")
+
+    print(f"init: {dest}")
+    for path, content in outputs.items():
+        status = write_output(path, content, force=args.force)
+        print(f"  {str(path.relative_to(dest)):20s} {status}")
 
 
 def cmd_pkg(args: argparse.Namespace) -> None:
@@ -271,12 +308,8 @@ def cmd_pkg(args: argparse.Namespace) -> None:
         sys.exit(f"Package directory does not exist: {target}")
     pkg_name = target.name
     display_path = str(rel).rstrip("/")
-    status = copy_template(
-        "PACKAGE-AGENTS.md",
-        target / "AGENTS.md",
-        force=args.force,
-        replacements={"<package-name>": pkg_name, "<path>": display_path},
-    )
+    content = read_template("PACKAGE-AGENTS.md").replace("<package-name>", pkg_name).replace("<path>", display_path)
+    status = write_output(target / "AGENTS.md", content, force=args.force)
     print(f"{display_path}/AGENTS.md -> {status}")
 
 
@@ -304,7 +337,7 @@ def cmd_start(args: argparse.Namespace) -> None:
     refs = git("for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
     if any(ref.endswith("/" + branch) for ref in refs.splitlines()):
         sys.exit(f"{branch} already exists. Verify the checkpoint before resuming.")
-    git("switch", "--no-track", "-c", branch, base)
+    git("switch", "--no-overwrite-ignore", "--no-track", "-c", branch, base)
     if git("branch", "--show-current") != branch or git("rev-parse", "HEAD") != base:
         sys.exit("Branch verification failed. Inspect the checkout before editing.")
     print(f"{branch} at {base} · {plan}")
@@ -316,16 +349,9 @@ def cmd_plan(args: argparse.Namespace) -> None:
     today = dt.date.today().isoformat()
     out = Path.cwd() / "docs" / "plans" / f"{slug}.md"
     check_output(Path.cwd(), out)
-    status = copy_template(
-        "PLAN.md",
-        out,
-        force=args.force,
-        replacements={
-            "# Initiative name": f"# {title}",
-            "YYYY-MM-DD": today,
-            "<slug>": slug,
-        },
-    )
+    content = read_template("PLAN.md").replace("# Initiative name", f"# {title}")
+    content = content.replace("YYYY-MM-DD", today).replace("<slug>", slug)
+    status = write_output(out, content, force=args.force)
     print(f"docs/plans/{slug}.md -> {status}")
     if status == "created":
         print(f"Fill the plan and confirm scope before handing off {title} M1.")

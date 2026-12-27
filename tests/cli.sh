@@ -26,11 +26,23 @@ unlink "$skills/clean-code"
 
 # An upgraded checkout can have old links to skills that became packs.
 ln -s "$root/skills/scope" "$skills/scope"
+ln -s "$root/skills/find-skill" "$skills/find-skill"
+"$bin" status > "$tmp/before"
+grep -q 'obsolete.*scope' "$tmp/before"
+grep -q 'obsolete.*find-skill' "$tmp/before"
+grep -q 'install --targets codex' "$tmp/before"
 "$cli" install --targets codex
 "$bin" install --targets codex
 test ! -L "$skills/scope"
 test ! -L "$skills/find-skill"
-"$bin" status | grep -q '4/4 linked'
+set -- "$root"/skills/*/SKILL.md
+"$bin" status > "$tmp/after"
+grep -q "core:  $#/$# linked" "$tmp/after"
+if grep -q obsolete "$tmp/after"; then exit 1; fi
+"$bin" install --targets codex,claude
+"$bin" uninstall --targets claude --keep-bin
+test ! -L "$HOME/.claude/skills/clean-code"
+test -L "$skills/clean-code"
 "$bin" pack add scope
 ln -s "$tmp/foreign" "$skills/find-skill"
 "$bin" install --targets codex
@@ -52,6 +64,26 @@ echo custom > app/AGENTS.md
 "$cli" init app --product
 test -s app/docs/PRODUCT.md
 test "$(cat app/AGENTS.md)" = custom
+ln -s missing app/docs/DESIGN.md
+reject "$cli" init app --design --force
+test "$(cat app/AGENTS.md)" = custom
+unlink app/docs/DESIGN.md
+ln -s missing app/GEMINI.md
+reject "$cli" init app --design --claude --gemini --force
+test "$(cat app/AGENTS.md)" = custom
+test ! -e app/docs/DESIGN.md
+test ! -e app/CLAUDE.md
+unlink app/GEMINI.md
+echo original > app/docs/DESIGN.md
+chmod a-w app/docs/DESIGN.md
+if [ ! -w app/docs/DESIGN.md ]; then
+  reject "$cli" init app --design --force
+  test "$(cat app/AGENTS.md)" = custom
+fi
+unlink app/docs/DESIGN.md
+mkdir app/docs/DESIGN.md
+reject "$cli" init app --design --force
+test "$(cat app/AGENTS.md)" = custom
 mkdir outside
 ln -s "$tmp/outside" app/docs/plans
 cd app
@@ -65,3 +97,20 @@ cp "$cli" "$tmp/bin/ystack"
 printf '%s\n' '---' 'name: wrong' 'description: Example' '---' > "$tmp/skills/demo/SKILL.md"
 reject "$tmp/bin/ystack" install
 test ! -L "$bin"
+
+mkdir "$tmp/templates"
+cp "$root/templates/AGENTS.md" "$tmp/templates/"
+reject "$tmp/bin/ystack" init . --product --force
+test "$(cat AGENTS.md)" = custom
+
+metadata="$tmp/skills/demo/SKILL.md"
+for value in '' '""' '|' '>-' '|+' '>' '["list"]'; do
+  printf '%s\n' --- 'name: demo' "description: $value" --- > "$metadata"
+  reject "$tmp/bin/ystack" list
+done
+printf '%s\n' --- 'name: demo' 'description: One' 'description: Two' --- > "$metadata"
+reject "$tmp/bin/ystack" list
+printf '%s\n' --- 'name: demo' 'description: One' '  continuation' --- > "$metadata"
+reject "$tmp/bin/ystack" list
+printf '%s\n' --- 'name: "demo"' "description: 'Example: quoted'" --- > "$metadata"
+"$tmp/bin/ystack" list | grep -q 'demo  *Example: quoted$'
