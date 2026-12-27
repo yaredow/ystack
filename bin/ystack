@@ -50,33 +50,35 @@ def is_owned_link(path: Path) -> bool:
         return False
 
 
-def parse_frontmatter(skill_md: Path) -> dict[str, str]:
+def skill_description(skill_md: Path) -> str:
+    """Read ystack's plain, single-line frontmatter fields."""
     text = skill_md.read_text(encoding="utf-8")
-    m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-    if not m:
-        return {}
-    return dict(re.findall(r"^([a-zA-Z_-]+):\s*(.+)$", m.group(1), re.M))
+    header = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+    fields = {}
+    if header:
+        fields = dict(re.findall(r"^(name|description):[ \t]*(.*)$", header[1], re.M))
+    desc = fields.get("description", "").strip()
+    if fields.get("name") != skill_md.parent.name or not desc or desc in ("|", ">"):
+        sys.exit(f"Expected matching name and one-line description in {skill_md}")
+    return desc
 
 
 def discover_modules(base: Path) -> list[tuple[str, Path, str]]:
-    if not base.is_dir():
-        return []
-    found: list[tuple[str, Path, str]] = []
-    for entry in sorted(base.iterdir()):
-        skill_md = entry / "SKILL.md"
-        if entry.is_dir() and skill_md.is_file():
-            fm = parse_frontmatter(skill_md)
-            found.append((entry.name, entry, fm.get("description", "")))
-    return found
+    return [
+        (path.parent.name, path.parent, skill_description(path))
+        for path in sorted(base.glob("*/SKILL.md")) if path.is_file()
+    ]
 
 
 def resolve_targets(raw: str | None) -> list[tuple[str, Path]]:
-    if raw:
+    if raw is not None:
         chosen: list[tuple[str, Path]] = []
         for name in [x.strip().lower() for x in raw.split(",") if x.strip()]:
             if name not in TARGETS:
                 sys.exit(f"Unknown target {name!r}. Valid: {', '.join(TARGETS)}")
             chosen.append((name, TARGETS[name]))
+        if not chosen:
+            sys.exit("Expected at least one target")
         return chosen
     # Auto-detect existing skill dirs (avoid creating unused tool folders)
     detected = [(name, path) for name, path in TARGETS.items() if path.is_dir()]
@@ -133,6 +135,8 @@ def copy_template(src_name: str, dst: Path, *, force: bool, replacements: dict[s
 
 
 def cmd_install(args: argparse.Namespace) -> None:
+    targets = resolve_targets(args.targets)
+    skills = discover_modules(SKILLS_DIR)
     had_conflict = False
     if not args.no_bin:
         status = ensure_link(BIN_PATH, BIN_LINK)
@@ -140,10 +144,14 @@ def cmd_install(args: argparse.Namespace) -> None:
         if status.startswith("conflict"):
             had_conflict = True
 
-    skills = discover_modules(SKILLS_DIR)
-    targets = resolve_targets(args.targets)
     for tname, tdir in targets:
         print(f"[{tname}] {tdir}")
+        # V1 linked these as core skills. Leave enabled packs and foreign links alone.
+        for name in ("scope", "find-skill"):
+            old = tdir / name
+            if old.is_symlink() and os.readlink(old) == str(SKILLS_DIR / name) and not old.exists():
+                old.unlink()
+                print(f"  {name:16s} removed obsolete core link")
         for sname, spath, _ in skills:
             status = ensure_link(spath, tdir / sname)
             print(f"  {sname:16s} {status}")
@@ -217,6 +225,7 @@ def cmd_pack(args: argparse.Namespace) -> None:
     if args.action == "add":
         if not (src / "SKILL.md").is_file():
             sys.exit(f"Pack not found: {src / 'SKILL.md'}")
+        skill_description(src / "SKILL.md")
         had_conflict = False
         for tname, tdir in targets:
             status = ensure_link(src, tdir / name)
@@ -233,21 +242,14 @@ def cmd_pack(args: argparse.Namespace) -> None:
 def cmd_init(args: argparse.Namespace) -> None:
     dest = Path(args.dir).resolve()
     dest.mkdir(parents=True, exist_ok=True)
-    check_output(dest, dest / "docs")
-    check_output(dest, dest / "docs" / "plans")
+    docs = [name for name in ("product", "design", "decisions", "solutions") if getattr(args, name)]
+    if docs:
+        check_output(dest, dest / "docs")
     print(f"init: {dest}")
     print(f"  AGENTS.md        {copy_template('AGENTS.md', dest / 'AGENTS.md', force=args.force)}")
-    print(f"  docs/PRODUCT.md  {copy_template('PRODUCT.md', dest / 'docs' / 'PRODUCT.md', force=args.force)}")
-    (dest / "docs" / "plans").mkdir(parents=True, exist_ok=True)
-    print("  docs/plans/      ready")
-
-    for flag, tpl, out in [
-        (args.design, "DESIGN.md", "DESIGN.md"),
-        (args.decisions, "DECISIONS.md", "DECISIONS.md"),
-        (args.solutions, "SOLUTIONS.md", "SOLUTIONS.md"),
-    ]:
-        if flag:
-            print(f"  docs/{out:11s} {copy_template(tpl, dest / 'docs' / out, force=args.force)}")
+    for name in docs:
+        out = f"{name.upper()}.md"
+        print(f"  docs/{out:11s} {copy_template(out, dest / 'docs' / out, force=args.force)}")
 
     for flag, fname in [(args.claude, "CLAUDE.md"), (args.gemini, "GEMINI.md")]:
         if flag:
@@ -296,8 +298,9 @@ def cmd_start(args: argparse.Namespace) -> None:
         sys.exit("Working tree has changes. Preserve them before starting a new milestone.")
     base = git("rev-parse", "--verify", "--end-of-options", args.base + "^{commit}")
     plan = f"docs/plans/{slug}.md"
-    if git("cat-file", "-t", f"{base}:{plan}") != "blob":
-        sys.exit(f"Missing plan file: {plan}")
+    entry = git("ls-tree", "--full-tree", base, "--", plan)
+    if not entry.startswith(("100644 blob ", "100755 blob ")):
+        sys.exit(f"Expected a regular plan file at {base}:{plan}")
     refs = git("for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
     if any(ref.endswith("/" + branch) for ref in refs.splitlines()):
         sys.exit(f"{branch} already exists. Verify the checkpoint before resuming.")
@@ -320,7 +323,6 @@ def cmd_plan(args: argparse.Namespace) -> None:
         replacements={
             "# Initiative name": f"# {title}",
             "YYYY-MM-DD": today,
-            "<Initiative>": title,
             "<slug>": slug,
         },
     )
@@ -381,8 +383,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--targets", help="Comma-separated targets.")
     s.set_defaults(func=cmd_pack)
 
-    s = sub.add_parser("init", help="Initialize minimal AGENTS.md + docs/ in a project (never copies skills).")
+    s = sub.add_parser("init", help="Create AGENTS.md and optional project documents.")
     s.add_argument("dir", nargs="?", default=".", help="Target project directory (default: .).")
+    s.add_argument("--product", action="store_true", help="Also create docs/PRODUCT.md.")
     s.add_argument("--design", action="store_true", help="Also create docs/DESIGN.md.")
     s.add_argument("--decisions", action="store_true", help="Also create docs/DECISIONS.md.")
     s.add_argument("--solutions", action="store_true", help="Also create docs/SOLUTIONS.md.")

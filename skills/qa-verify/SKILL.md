@@ -1,33 +1,25 @@
 ---
 name: qa-verify
-description: Verify changes with concrete build, test, contract, and runtime/visual checks instead of assuming code works.
+description: Use for independent code review, milestone exit checks, or verification of behavior across tests, interfaces and running applications.
 ---
 
-# QA Verify
+# Verification and review
 
-Use before closing any bug fix, UI change, or milestone. Apply the global `clean-code` skill to the full change. In review-only mode, report issues without editing.
+Match evidence to the claim. Use project commands and a safe test environment. Review-only work leaves files, branches and checkpoints unchanged.
 
-## Verify in layers (run what applies)
+## Choose checks by risk
 
-1. **Static & unit checks:** Typecheck, lint, formatting, and focused tests for the changed paths (discover exact commands from `AGENTS.md` or package manifests).
-2. **Contract checks:** When API, DB schema, or shared types changed, verify **both** producer and consumer build/pass against the same contract.
-3. **Build check:** Confirm the affected app(s)/service(s) actually build cleanly.
-4. **Runtime & visual proof:**
-   - **API / backend:** Hit the real changed endpoint(s) locally/in test (happy path, invalid input, unauthorized access, missing record).
-   - **Web / mobile UI:** Open the real app/browser/simulator when tools exist. Exercise the changed flow, inspect console/runtime logs, check loading/empty/error states, and inspect screenshots for layout regressions.
-   - **Bug fixes:** Confirm the original symptom failed before (or explain why not reproducible) and passes after, plus check one nearby regression.
-5. **Risk checks** — For changes to shared state or external effects, test relevant integration boundaries, retries and failures. Use race detection where supported for concurrent code.
-6. **Final diff review** — Check for secrets, scope drift, duplicate rules and unnecessary layers across the full change. Rerun affected checks after any edits. Compare results with the baseline.
+- Bug fix — demonstrate the original failure on the baseline and the same case passing after the change. Verify a nearby regression. If reproduction fails, explain the limit.
+- Refactor — compare observable results, errors and side effects for representative inputs before and after.
+- Shared contract — exercise both producer and consumer. Check compatibility with existing data or clients where relevant.
+- API or state change — exercise the real boundary, including invalid or unauthorized input. Probe retries, concurrent writes or partial failure when applicable.
+- UI — exercise the flow in a browser or simulator at relevant sizes. Check affected states, console errors, keyboard access and visual output.
+- Run applicable static checks, tests and builds. Inspect exit codes and actual results. Rerun affected checks after edits. Never weaken a check to pass it.
 
-## Review handoff
+## Independent review
 
-For milestones, builder checks support **ready for Codex review**. The builder stops after committing evidence and reporting base and tip SHAs. Only Codex may merge and push after independent review, required checks and integration authorization.
+Compare the full outgoing diff and history against the current target. Read the tests, trace callers and verify required checks independently. Look for missing cases, duplicated policy and needless public surface.
 
-## Honest reporting
+For each suspected regression, identify a reachable input, compare with the base and check for safeguards elsewhere. Report confirmed blockers first with location, impact and correction. Separate existing issues, uncertainty and optional simplifications. Say when no blockers were found.
 
-Capture noisy logs privately, preserve exit codes and extract only relevant failures. Record exact output summary (brief):
-- **Ran & passed:** `<command / flow>`
-- **Failed:** `<command / exact failure>`
-- **Skipped / not available:** `<what could not run and why — e.g., no iOS simulator on Linux>`
-
-A skipped required check means the task is **partial**, never "done."
+Report the revision or working state checked, commands or flows, observed results, failures and skips. Keep logs brief and redact sensitive data. A missing required check leaves the work partial.

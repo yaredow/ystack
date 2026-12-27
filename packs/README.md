@@ -1,31 +1,9 @@
-# Optional packs
+# Optional skills
 
-Keep the root workflow and `skills/` **100% stack-agnostic**. Put stack-, platform-, or provider-specific knowledge here (or in your personal skills repo) and load it only for projects that actually use it.
+Enable only what you use. Packs link into global skill directories and stay out of client projects.
 
-## How to add a pack
+- `ystack pack add scope` enables project scoping and client briefs.
+- `ystack pack add find-skill` enables explicit external skill discovery.
+- `ystack pack remove scope` removes that owned link. Use `--targets codex` to limit changes to one target.
 
-Create a folder using `ystack new-skill <pack-name> --pack` (or manually in the `agentskills.io` format):
-
-```text
-packs/<pack-name>/
-  SKILL.md        # YAML frontmatter (name, description) + terse rules, commands, footguns
-  references/     # Optional deep docs (loaded only when needed)
-```
-
-Install or remove a pack globally without touching any client repo:
-
-```bash
-ystack pack add <pack-name>
-ystack pack remove <pack-name>
-```
-
-Examples to build over time as you ship real projects:
-- **Stacks:** `stack-nextjs`, `stack-expo`, `stack-go`, `stack-rust`, `stack-flutter`
-- **Design:** `design-mobile`, `design-web`, `design-landing`
-- **Infra:** `infra-vps-docker`, `infra-eas`, `infra-postgres`, `infra-ci`
-
-## Keeping packs token-efficient
-
-- Short, concrete bullets: idiomatic layout, exact commands, top 5–10 real footguns, verification recipe.
-- Never duplicate generic advice already in `skills/`.
-- Promote real lessons from `docs/SOLUTIONS.md` into the matching pack when they bite you twice.
+For recurring domain-specific work, `ystack new-skill <name> --pack` creates a local scaffold. Give it a concrete trigger, an example of the decision it changes and a way to verify the result. Keep project architecture in project rules.

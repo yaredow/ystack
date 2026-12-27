@@ -1,8 +1,8 @@
 # ystack
 
-Personal, stack-agnostic AI engineering workflow and global skills toolkit.
+Personal, stack-independent engineering skills and a standard-library Python CLI.
 
-- **Never copy `skills/`, `packs/`, or `templates/` into client repos.** Client repos get only `AGENTS.md` and minimal `docs/` via `ystack init`.
-- Keep every `SKILL.md` concise (~25–40 lines), stack-agnostic, and free of hardcoded paths into client repos (reference skills by name and `ystack` commands).
-- Every skill/pack folder must have YAML frontmatter with `name` matching the folder name and a clear 1-line `description`.
-- Verify changes with `bin/ystack list` and `bin/ystack status` (plus a temp-dir check for `init`/`pkg`/`plan` when editing `bin/ystack`).
+- Keep skills global. Never copy skills, packs or template directories into client repos.
+- Give each skill one clear responsibility and a concrete trigger. Use simple YAML frontmatter with a name matching the directory and a one-line description. Keep project conventions in project rules.
+- Favor examples that resolve real trade-offs. Check discovery and behavior against tests/scenarios.md when revising instructions.
+- Verify with `bin/ystack list`, `bin/ystack status`, `sh tests/start.sh` and `sh tests/cli.sh`. Keep test installations and scaffolds in temporary directories.

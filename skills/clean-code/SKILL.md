@@ -1,33 +1,25 @@
 ---
 name: clean-code
-description: Apply the global ystack standard when implementing, simplifying or reviewing features, bug fixes and refactors. Use before edits and again on the final diff.
+description: Use for everyday implementation, debugging, refactoring and simplification, including work within an approved milestone.
 ---
 
-# Clean code
+# Everyday engineering
 
-Scale the work to the change. A small fix can use a focused check and a short handoff. Review-only requests authorize no edits.
+Follow local rules. Check the branch and working tree, preserve existing work and identify the observable outcome. A focused change needs no plan or checkpoint. Investigation alone authorizes no edits.
 
-## Before editing
+Get explicit approval for changes to authentication, permissions, privacy, billing, migrations, public contracts or production infrastructure. Merge, push and release each require owner authorization.
 
-- Read the relevant project and package instructions. Check the working tree and branch, preserve existing work and confirm the intended base. For shared branches, fetch the target when available and verify ancestry before starting a milestone.
-- Define the observable outcome, non-goals and smallest set of affected paths. Trace the caller, the owner of the behavior, existing helpers and nearby tests before introducing anything new.
-- Run a relevant baseline check. For a defect, reproduce it with a failing test or a safe probe. Record existing failures or limits so the final comparison is meaningful.
+## Trace behavior before editing
 
-## Implement the smallest complete change
+- Trace a real input from caller to the code that owns the behavior. Follow evidence across packages. Compare with a working case and nearby tests.
+- Establish a baseline. For a bug, reproduce the symptom before editing. Reduce it to a failing test or safe probe. For intermittent failures, capture the event order and relevant state.
+- Find the first boundary where actual and expected behavior diverge. Name a likely cause and the observation that would rule it out. Test that before patching. If disproved, revise the explanation.
+- Example — for duplicate records, correlate request IDs with writes. Two requests and one request that writes twice point to different fixes.
 
-- Keep business rules in one place. Extend an existing path when its contract fits. Share logic when callers must change together. Keep independent policies separate.
-- Use direct control flow, precise names and the project's conventions. Add a dependency, wrapper, configuration switch or abstraction only for a concrete current need you can explain.
-- Preserve authorization, validation, privacy, error handling and resource cleanup. Check retries, cancellation and concurrent writes where the change can affect them.
-- Test observable behavior at the boundary that can fail. Include a nearby failure case. Never weaken assertions, suppress errors or skip checks to get a pass.
-- Keep unrelated cleanup, formatting and generated churn out of the diff. Update existing documentation when behavior changes. Avoid duplicate records and comments that restate the code.
+## Make the smallest complete change
 
-## Simplify and verify
-
-- Inspect the complete change, including staged, unstaged and new files. For each added layer, ask what would break if it were removed. Remove unused paths, debug output and speculative options introduced by this work.
-- Check for duplicated decisions, unnecessary public surface and logic in the wrong layer. Retain safeguards and tests even when they cost more lines.
-- Rerun affected checks after simplification. Use the project's existing format, lint, type, test and build commands as applicable. Report actual failures, skipped checks and material trade-offs.
-
-## Independent review
-
-- Compare the full outgoing diff and history with the current target. Verify the behavior independently. Distinguish new regressions from existing defects.
-- Tie findings to a location, consequence and specific correction. Separate correctness risks from optional cleanup. Avoid requesting churn over style preferences.
+- Follow project conventions. Keep each invariant with its owner. Share a decision when callers must change together. For example, signup and invitations can share email delivery while retaining different consent rules.
+- Judge a layer by removing it mentally. If callers must reconstruct validation, ordering or recovery, it earns its place. If only forwarding disappears, consider inlining it.
+- Preserve error behavior, permissions, cleanup and side effects when simplifying. Add a dependency, option or abstraction only for a concrete need. Keep unrelated cleanup out.
+- Test through the affected interface. For fixes, show the regression test fails for the original reason and passes with the fix. Include a relevant negative case.
+- Inspect the full change for accidental surface area, secrets and unrelated churn. Run the smallest checks that prove the outcome after the last edit. Use qa-verify for broader or independent verification. Report evidence and gaps.

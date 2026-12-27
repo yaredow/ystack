@@ -1,9 +1,7 @@
 # Package rules — `<package-name>`
 
-Scope: `<path>` only. Do not inspect sibling packages unless changing a shared contract.
+Applies to `<path>`. Record only differences from the root rules.
 
-- **Stack:** `<framework / language / runtime>`
-- **Commands:** `<dev · test · typecheck · lint · build>`
-- **Contracts owned / consumed:** `<API routes, schemas, env keys>`
-- **Conventions & gotchas:** `<3–5 terse bullets max>`
-- **Forbidden:** `<generated dirs, secrets, lockfiles, etc.>`
+- **Owns / consumes** — <responsibilities, contracts and callers>
+- **Commands** — <package-specific checks and working directory>
+- **Constraints** — <conventions, generated paths and known pitfalls>

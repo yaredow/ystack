@@ -1,6 +1,6 @@
 # Solutions
 
-Short notes on non-obvious bugs, footguns, and patterns worth remembering. **Grep this file—never read it in full.** Promote recurring lessons into your global `skills/` or `packs/`.
+Short notes on non-obvious bugs, footguns, and patterns worth remembering. Search for related entries before adding one.
 
 <!--
 ## [area] Short symptom or pattern

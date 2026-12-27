@@ -15,10 +15,8 @@ git commit -qm baseline
 git switch -qc planning/demo
 "$cli" plan demo
 grep -q 'implementation/demo-m1' docs/plans/demo.md
-for file in AGENTS.md docs/plans/demo.md; do
-  grep -q 'Never merge, push' "$file"
-  grep -q 'Only Codex may merge and push' "$file"
-done
+test -f app/AGENTS.md
+test ! -e docs/PRODUCT.md
 git add .
 git commit -qm plan
 base=$(git rev-parse HEAD)
@@ -29,6 +27,13 @@ reject() {
 reject M1 --base main
 reject M1 --base missing
 reject M0 --base HEAD
+git switch -qc linked-plan
+mv docs/plans/demo.md docs/plans/real.md
+ln -s real.md docs/plans/demo.md
+git add docs
+git commit -qm linked
+git switch -q planning/demo
+reject M1 --base linked-plan
 touch local
 reject M1 --base HEAD
 test -f local

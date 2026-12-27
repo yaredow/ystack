@@ -1,11 +1,11 @@
 # Design system
 
-Create or update this before building UI screens. Read only when working on UI.
+Record agreed UI decisions here when the project lacks an existing design reference.
 
 ## Direction
 
 - **Tone:** `<e.g., calm utilitarian, crisp editorial, warm playful — no generic templates>`
-- **References / inspirations:** `<2–3 concrete products or screenshots and what to borrow>`
+- **References / inspirations:** `<concrete products or screenshots and what to borrow>`
 - **Surfaces:** `<web | mobile | both>`
 
 ## Tokens
