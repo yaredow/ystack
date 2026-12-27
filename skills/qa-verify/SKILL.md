@@ -16,10 +16,12 @@ Match evidence to the claim. Use project commands and a safe test environment. R
 - UI — exercise the flow in a browser or simulator at relevant sizes. Check affected states, console errors, keyboard access and visual output.
 - Run applicable static checks, tests and builds. Inspect exit codes and actual results. Rerun affected checks after edits. Never weaken a check to pass it.
 
-## Independent review
+## Review the candidate
+
+For a milestone review, identify the target and tip SHAs. A reviewer working inside the implementation chat stays read-only and returns findings to the builder. Do not delegate again. Verify independently of the builder’s conclusions. Distinguish an independent review from a builder’s self-review.
 
 Compare the full outgoing diff and history against the current target. Read the tests, trace callers and verify required checks independently. Check approved scope, authorization, secrets, contract compatibility and failure paths. Look for missing cases, duplicated policy and needless public surface.
 
 For each suspected regression, identify a reachable input, compare with the base and check for safeguards elsewhere. Report confirmed blockers first with location, impact and correction. Separate existing issues, uncertainty and optional simplifications. Say when no blockers were found.
 
-Report the revision or working state checked, commands or flows, observed results, failures and skips. Keep logs brief and redact sensitive data. A missing required check leaves the work partial.
+Report the revision or working state checked, commands or flows, observed results, failures and skips. Keep logs brief and redact sensitive data. Give a verdict for the revisions inspected. A confirmed blocker fails review. Missing required evidence leaves the work partial.

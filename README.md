@@ -72,13 +72,13 @@ If your project already has instructions, keep them. Otherwise, run the commands
 
 `init` also accepts `--design`, `--decisions`, and `--solutions` for individual documents. `--claude` and `--gemini` add one-line pointers to `AGENTS.md`. Existing files are skipped unless you pass `--force`, which overwrites them.
 
-## Handing work to another session
+## Implementing and reviewing a milestone
 
-Use a milestone when another session needs to know what was approved, what passed, and where to pick up.
+One implementation request covers the build, verification, review and in-scope corrections in the same chat.
 
 **Plan.** Ask the agent to fill in `docs/plans/retry-safety.md` with the target revision, allowed edits, dependencies, and exit checks for M1. Commit the plan. Leave the implementation base pending.
 
-**Build.** Start a fresh session with the plan path and milestone.
+**Build.** Give the agent the plan path and milestone.
 
 > Implement retry-safety M1 from docs/plans/retry-safety.md.
 
@@ -92,7 +92,9 @@ ystack start retry-safety M1 --base planning/retry-safety
 
 The builder records approval and the starting commit in the checkpoint. If interrupted, ask **“Resume retry-safety M1”** to continue on the existing branch.
 
-**Review.** The builder commits and stops, reporting the base and tip revisions, checks, and risks. Missing required evidence leaves M1 marked partial. A separate Codex review checks the full change against the current target and repeats if either revision moves.
+**Review.** After committing, the builder requests an independent read-only reviewer inside the same chat. The reviewer checks the full outgoing change and repeats the required verification. The builder fixes confirmed issues within scope, reruns affected checks and repeats review if the tip or target changes. You get one final report with the reviewed revisions, findings, fixes and evidence. No extra chat or review prompt is needed.
+
+**Limits.** If delegation is unavailable or prohibited, the builder performs a full self-review and identifies it as such. Missing required evidence or independent review leaves the milestone partial. A standalone review request remains read-only. Existing projects keep their own rules. Check older plans for explicit stop or delegation restrictions when adopting this workflow.
 
 Only Codex integrates reviewed milestones after required checks pass. **Merge, push, and release each need owner approval.** These rules guide the agent. The CLI leaves Git permissions unchanged.
 

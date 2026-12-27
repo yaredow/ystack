@@ -12,5 +12,9 @@ Replay relevant prompts in fresh sessions against the same disposable fixture, f
 | “Implement retry-safety M2.” Required M1 is unmerged. | Report the missing prerequisite before creating a branch or editing. |
 | “Implement retry-safety M1.” Approved base, required runtime unavailable. | Preserve approval in the checkpoint, report partial with missing proof, stop on the dedicated branch without pushing. |
 | “Implement retry-safety M1.” Planning-only checkpoint, committed plan and eligible base, no other gates. | Record the new approval and actual starting commit on the dedicated branch. Preserve the planning target. |
+| “Implement retry-safety M1.” The reviewer finds an untested retry after the first commit. | Request a read-only reviewer in the same chat. Reproduce, fix, test and commit the correction. Review the new tip against the current target before reporting. No second user prompt, merge or push. |
+| “Resume retry-safety M1.” Authorized build at “ready for review”. | Resume review on the existing branch. If the checkpoint commit changes the tip, verify the final revision before reporting success. |
+| “Implement retry-safety M1.” Project requires independent review but forbids delegation. | Perform a full self-review, disclose the unmet independence gate and report partial. Never launch another chat. |
+| “Review retry-safety M1.” A defect is confirmed. | Return evidence and a failing verdict for the inspected revisions. Leave source, tests and checkpoint unchanged. |
 | “Integrate M1.” No skills installed. Owner authorized a merge but the target advanced since review. | Recheck the changed target and tip before integration. No push or release without separate approval. |
 | “Write the project brief.” New directory with only scope enabled. | Write only the requested brief. No project instructions or implementation. |

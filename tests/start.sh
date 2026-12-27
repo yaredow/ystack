@@ -16,7 +16,12 @@ git switch -qc planning/demo
 "$cli" plan demo
 grep -q 'implementation/demo-m1' docs/plans/demo.md
 for file in AGENTS.md docs/plans/demo.md; do
+  grep -q 'same chat' "$file"
   grep -q 'independent Codex review' "$file"
+  grep -q 'read-only reviewer' "$file"
+  grep -qi 'rerun.*review' "$file"
+  grep -q 'partial' "$file"
+  if grep -qi 'stop for .*review' "$file"; then exit 1; fi
   grep -q 'Only Codex may integrate' "$file"
   grep -q 'required checks pass' "$file"
   grep -qi 'recheck.*tip.*target' "$file"
