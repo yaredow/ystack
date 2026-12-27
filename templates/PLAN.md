@@ -22,10 +22,9 @@
 - **Contract** <current behavior, intended change, failure cases and constraints>
 - **Exit check** <exact commands or runtime steps and expected result>
 
-## Handoff
+## Handoff without the milestone skill
 
-Resume preserves the recorded stage. Planning and review grant no implementation authority. An explicit owner request to implement M<n> supersedes planning-only status for that milestone alone. Resolve outstanding approval gates first.
-
-- Verify integrated dependencies and a base containing them and the committed plan. Run `ystack start <slug> M<n> --base <ref>` or `git switch --no-overwrite-ignore -c implementation/<slug>-m<n> <commit>`. Resume only on the verified existing branch.
-- Record approval and the actual starting commit on that branch before implementation. Preserve both on resume. Run exit checks, mark missing proof partial, commit and stop for independent Codex review with base, tip and evidence. Builders never merge or push.
-- Only Codex may integrate the reviewed revision after required checks pass and the owner authorizes integration. Recheck if the tip or target moves. Confirm push authority separately. Verify remote ancestry before marking integrated. Release requires separate approval.
+- Resume preserves the authorized stage. Planning grants no implementation authority. Review is read-only. Explicit implementation approval covers only the named milestone. Resolve outstanding gates first.
+- Check integrated dependencies and a base containing them and this plan. Start with `ystack start <slug> M<n> --base <ref>` or `git switch --no-overwrite-ignore -c implementation/<slug>-m<n> <commit>`. Verify the branch before edits and commits. Record approval and starting commit before implementation. Resume builds only on that branch, preserving both.
+- Run exit checks. Mark missing required proof as partial. Commit and stop for independent Codex review with base, tip and evidence. Builders never merge or push.
+- Only Codex may integrate after review, passing checks and owner approval. Recheck changed tips or targets. Push and release need separate approval. Verify remote ancestry before recording integration in the checkpoint. Report any pending update.

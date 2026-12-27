@@ -14,24 +14,23 @@ git add .
 git commit -qm baseline
 git switch -qc planning/demo
 "$cli" plan demo
-grep -q 'implementation/demo-m1' docs/plans/demo.md
-for file in AGENTS.md docs/plans/demo.md; do
-  grep -q 'independent Codex review' "$file"
-  grep -q 'Only Codex may integrate' "$file"
-  grep -q 'required checks pass' "$file"
-  grep -qi 'recheck.*tip.*target' "$file"
-  grep -qi 'verify remote ancestry' "$file"
-done
-grep -q 'Builders never merge or push' docs/plans/demo.md
-grep -q 'Implementation base.*Pending' docs/plans/demo.md
+plan=docs/plans/demo.md
+grep -Fq 'implementation/demo-m1' "$plan"
+# Test preservation of owner decisions. See scenarios.md for agent behavior checks.
+echo 'Owner approved M1 only. No merge or push.' >> "$plan"
+cp "$plan" .git/expected-plan
+"$cli" plan demo
+cmp .git/expected-plan "$plan"
 test -f app/AGENTS.md
 test ! -e docs/PRODUCT.md
 git add .
 git commit -qm plan
 base=$(git rev-parse HEAD)
 reject() {
+  refs=$(git show-ref)
   if "$cli" start demo "$@" >/dev/null 2>&1; then exit 1; fi
   test "$(git branch --show-current)" = planning/demo
+  test "$(git show-ref)" = "$refs"
 }
 reject M1 --base main
 reject M1 --base missing
@@ -54,14 +53,17 @@ echo private > local
 test -z "$(git status --porcelain)"
 reject M1 --base tracked-local
 test "$(cat local)" = private
-test -z "$(git branch --list implementation/demo-m1)"
 echo '!/local' >> .git/info/exclude
 reject M1 --base HEAD
 test -f local
 mv local .git/local
+# Start from a different HEAD so ignoring --base cannot pass.
+git switch -q main
 "$cli" start demo M1 --base planning/demo
 test "$(git branch --show-current)" = implementation/demo-m1
 test "$(git rev-parse HEAD)" = "$base"
+cmp .git/expected-plan "$plan"
+test -z "$(git status --porcelain)"
 git switch -q planning/demo
 reject M1 --base HEAD
 git update-ref refs/remotes/origin/implementation/demo-m2 HEAD
