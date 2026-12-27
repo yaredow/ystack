@@ -18,9 +18,11 @@ reject() {
 reject "$cli" install --targets codex,unknown
 test ! -L "$bin"
 reject "$cli" install --targets ','
+rules="$HOME/.codex/AGENTS.md"
 mkdir -p "$skills"
 ln -s "$tmp/foreign" "$skills/clean-code"
-reject "$cli" install --targets codex
+reject "$cli" install --targets codex --routing
+test ! -e "$rules"
 test "$(readlink "$skills/clean-code")" = "$tmp/foreign"
 unlink "$skills/clean-code"
 
@@ -56,6 +58,52 @@ test ! -L "$bin"
 test ! -L "$skills/clean-code"
 test -L "$skills/foreign"
 test -L "$skills/find-skill"
+
+# Global routing is opt-in and reversible, including a missing final newline.
+printf 'Personal rules\r\nKeep this' > "$tmp/original"
+cp "$tmp/original" "$rules"
+chmod 600 "$rules"
+"$cli" install --targets codex
+cmp "$tmp/original" "$rules"
+"$cli" install --routing --targets codex,claude,gemini,agents,cursor
+test -s "$HOME/.claude/CLAUDE.md"
+test -s "$HOME/.gemini/GEMINI.md"
+test ! -e "$HOME/.agents/AGENTS.md"
+test ! -e "$HOME/.cursor/AGENTS.md"
+for name in clean-code qa-verify audit-plan milestone; do grep -q "$name" "$rules"; done
+cp "$rules" "$tmp/installed"
+sed 's/Use clean-code/Use previous-version/' "$tmp/installed" > "$rules"
+"$cli" install --targets codex
+grep -q 'previous-version' "$rules"
+"$cli" install --routing --targets codex
+"$cli" install --routing --targets codex
+cmp "$tmp/installed" "$rules"
+test "$(stat -c %a "$rules" 2>/dev/null || stat -f %Lp "$rules")" = 600
+"$cli" status | grep -q 'routing: enabled'
+"$cli" uninstall --targets codex --keep-bin
+cmp "$tmp/original" "$rules"
+"$cli" install --routing --targets codex
+printf 'Afterwards\n' >> "$rules"
+"$cli" uninstall --targets codex --keep-bin
+printf '\nAfterwards\n' >> "$tmp/original"
+cmp "$tmp/original" "$rules"
+test -s "$HOME/.claude/CLAUDE.md"
+"$cli" uninstall
+test ! -e "$HOME/.claude/CLAUDE.md"
+test ! -e "$HOME/.gemini/GEMINI.md"
+mv "$rules" "$tmp/user-rules"
+ln -s "$tmp/user-rules" "$rules"
+reject "$cli" install --routing --targets codex
+cmp "$tmp/original" "$tmp/user-rules"
+unlink "$rules"
+cat "$tmp/installed" "$tmp/installed" > "$rules"
+reject "$cli" install --routing --targets codex
+sed '$d' "$tmp/installed" > "$rules"
+reject "$cli" install --routing --targets codex
+reject "$cli" uninstall --targets codex
+test -L "$skills/clean-code"
+cp "$tmp/original" "$rules"
+"$cli" uninstall
 
 cd "$tmp"
 "$cli" init app

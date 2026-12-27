@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +26,20 @@ TARGETS: dict[str, Path] = {
     "gemini": Path.home() / ".gemini" / "config" / "skills",
     "cursor": Path.home() / ".cursor" / "skills",
 }
+
+INSTRUCTIONS = {
+    "codex": Path.home() / ".codex/AGENTS.md",
+    "claude": Path.home() / ".claude/CLAUDE.md",
+    "gemini": Path.home() / ".gemini/GEMINI.md",
+}
+ROUTING_START = b"<!-- ystack routing begin -->"
+ROUTING_END = b"<!-- ystack routing end -->"
+ROUTING = b"""For software engineering tasks, choose the skill that matches the request.
+- Use clean-code for investigation, debugging, implementation and simplification.
+- Use audit-plan for audits, architecture trade-offs and milestone planning.
+- Use qa-verify for independent code review and broader verification.
+- Use milestone for starting, resuming, reviewing or integrating a named milestone in an existing plan. A planning-only resume stays in planning.
+"""
 
 
 def slugify(value: str) -> str:
@@ -158,6 +173,53 @@ def obsolete_core_links(tdir: Path) -> list[Path]:
             and os.readlink(link) == str(SKILLS_DIR / link.name)]
 
 
+def routing_parts(data: bytes) -> tuple[bytes, bytes] | None:
+    """Return the bytes outside a single, well-formed managed section."""
+    if ROUTING_START not in data and ROUTING_END not in data:
+        return None
+    before, _, rest = data.partition(ROUTING_START + b"\n")
+    body, end, after = rest.partition(b"\n" + ROUTING_END + b"\n")
+    if (not end or not body or (before and not before.endswith(b"\n"))
+            or data.count(ROUTING_START) != 1 or data.count(ROUTING_END) != 1):
+        raise ValueError("invalid or duplicate ystack routing markers")
+    return before, after
+
+
+def update_routing(path: Path, *, remove: bool = False) -> None:
+    try:
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError("expected a regular instruction file")
+        data = path.read_bytes() if path.exists() else b""
+        parts = routing_parts(data)
+        if remove:
+            if parts is None:
+                return
+            before, after = parts
+            if not before and not after:
+                path.unlink()
+                return
+            # The installer adds one separator to existing files.
+            if not after or before.endswith(b"\n\n"):
+                before = before[:-1]
+            updated = before + after
+        else:
+            before, after = parts or (data + b"\n" if path.exists() else b"", b"")
+            updated = before + ROUTING_START + b"\n" + ROUTING + ROUTING_END + b"\n" + after
+        if updated == data:
+            return
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+            try:
+                tmp.write(updated)
+                tmp.close()
+                if path.exists():
+                    os.chmod(tmp.name, path.stat().st_mode & 0o777)
+                os.replace(tmp.name, path)
+            finally:
+                Path(tmp.name).unlink(missing_ok=True)
+    except (OSError, ValueError) as exc:
+        sys.exit(f"Cannot update routing in {path}: {exc}")
+
+
 def cmd_install(args: argparse.Namespace) -> None:
     targets = resolve_targets(args.targets)
     skills = discover_modules(SKILLS_DIR)
@@ -170,6 +232,7 @@ def cmd_install(args: argparse.Namespace) -> None:
 
     for tname, tdir in targets:
         print(f"[{tname}] {tdir}")
+        target_conflict = False
         for old in obsolete_core_links(tdir):
             old.unlink()
             print(f"  {old.name:16s} removed obsolete core link")
@@ -178,6 +241,13 @@ def cmd_install(args: argparse.Namespace) -> None:
             print(f"  {sname:16s} {status}")
             if status.startswith("conflict"):
                 had_conflict = True
+                target_conflict = True
+        if args.routing and not target_conflict:
+            if tname in INSTRUCTIONS:
+                update_routing(INSTRUCTIONS[tname])
+                print(f"  routing: enabled in {INSTRUCTIONS[tname]}")
+            else:
+                print("  routing: skills only (no managed global instruction file)")
 
     if had_conflict:
         sys.exit(1)
@@ -188,6 +258,10 @@ def cmd_uninstall(args: argparse.Namespace) -> None:
     for tname, tdir in targets:
         if not tdir.is_dir():
             continue
+        if tname in INSTRUCTIONS and any(is_owned_link(p) for p in tdir.iterdir()):
+            path = INSTRUCTIONS[tname]
+            if not path.is_symlink() and path.is_file():
+                update_routing(path, remove=True)
         removed = []
         for entry in sorted(tdir.iterdir()):
             if is_owned_link(entry):
@@ -221,6 +295,13 @@ def cmd_status(_: argparse.Namespace) -> None:
         installed_packs = sorted(set(owned) & pack_names)
         print(f"[{tname}] {tdir}")
         print(f"  core:  {len(core_names) - len(missing)}/{len(core_names)} linked" + (f" (missing: {', '.join(missing)})" if missing else ""))
+        if tname in INSTRUCTIONS:
+            path = INSTRUCTIONS[tname]
+            try:
+                enabled = path.is_file() and not path.is_symlink() and routing_parts(path.read_bytes())
+                print(f"  routing: {'enabled' if enabled else 'off'} ({path})")
+            except (OSError, ValueError) as exc:
+                print(f"  routing: {exc} ({path})")
         obsolete = obsolete_core_links(tdir)
         if obsolete:
             names = ", ".join(link.name for link in obsolete)
@@ -391,9 +472,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("install", help="Symlink ystack CLI and core skills globally.")
     s.add_argument("--targets", help="Comma-separated targets (agents,codex,claude,gemini,cursor).")
     s.add_argument("--no-bin", action="store_true", help="Do not link ~/.local/bin/ystack.")
+    s.add_argument("--routing", action="store_true", help="Add global skill instructions for Codex, Claude and Gemini.")
     s.set_defaults(func=cmd_install)
 
-    s = sub.add_parser("uninstall", help="Remove ystack-owned symlinks only.")
+    s = sub.add_parser("uninstall", help="Remove ystack-owned symlinks and managed routing sections.")
     s.add_argument("--targets", help="Comma-separated targets.")
     s.add_argument("--keep-bin", action="store_true", help="Keep ~/.local/bin/ystack.")
     s.set_defaults(func=cmd_uninstall)

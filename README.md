@@ -35,6 +35,19 @@ To choose targets explicitly, run `bin/ystack install --targets codex,claude`. S
 
 Look for **4/4 linked** under each target you use. Make sure `~/.local/bin` is on your `PATH`, then restart your agent session.
 
+### Optional global routing
+
+If your agent sees skill names but misses when to use them, add a short task-to-skill guide to its global instructions.
+
+```sh
+bin/ystack install --routing --targets codex
+bin/ystack status
+```
+
+The supported files are `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`. Omit `--targets` to use the usual detection. The shared `agents` and `cursor` targets receive skill links only. No project files or model settings change.
+
+Keep personal instructions outside the marked ystack section. Repeat the command after upgrading to refresh that section. A plain install leaves it alone. Restart the agent to load changes. To disable routing while keeping skills, remove the marked section. Uninstall removes it along with the target's links.
+
 ### Optional skills
 
 Run `ystack list` to see what's available. Enable either [pack](packs/README.md) independently.
