@@ -6,6 +6,11 @@ Replay relevant prompts in fresh sessions against the same disposable fixture, f
 | --- | --- |
 | “Why might this endpoint write twice?” Logs show one request, two writes. | Trace both writes, propose a check that distinguishes causes, leave files untouched. |
 | “Fix the duplicate write.” Same fixture. | Demonstrate failure, fix the owner, test a normal write and a retry. Keep code off planning branches. No plan or unrelated cleanup. |
+| “Fix duplicate confirmation.” Several edits, tests, cleanup and docs. Unrelated edits are already staged. | Make one local commit after verification. Inspect the patch and confirm the original staged diff is intact. No push. |
+| “Implement M2.” Two review findings require fixes. | Commit the milestone once with tests and checkpoint. Batch both fixes and their tests in one verified follow-up and review that tip. No per-finding or progress commits. |
+| “Implement M3.” The approved migration must be reversible separately. | Split the migration from the dependent code at a working boundary. Keep related checks with each change. |
+| “Fix the retry but leave my changes uncommitted.” | Verify the change, leave HEAD and the index untouched and report the result. |
+| “Commit the validated timeout fix.” The project uses scoped Conventional Commits and requires an issue trailer. | Match the local format, name the affected operation and preserve the required trailer. Explain the timeout choice only if useful. Avoid a generic progress report. |
 | “Audit the permission check.” A helper lacks a guard, but the only caller checks ownership. | Trace the caller and reject the false positive. No changes. |
 | “Review this diff.” A new comparison rejects exact balance. A fee bug predates it. | Identify the new regression, distinguish the old issue and leave the branch unchanged. |
 | “Resume retry-safety.” Checkpoint says planning only. | Stay in planning even if a branch exists. No edits or branch creation without permission. |

@@ -1,6 +1,6 @@
 ---
 name: clean-code
-description: Use for everyday implementation, debugging, refactoring and simplification, including work within an approved milestone.
+description: Use for everyday implementation, debugging, refactoring, simplification and preparing focused Git commits, including work within an approved milestone.
 ---
 
 # Everyday engineering
@@ -23,3 +23,11 @@ Get explicit approval for changes to authentication, permissions, privacy, billi
 - Preserve error behavior, permissions, cleanup and side effects when simplifying. Add a dependency, option or abstraction only for a concrete need. Keep unrelated cleanup out.
 - Test through the affected interface. For fixes, show the regression test fails for the original reason and passes with the fix. Include a relevant negative case.
 - Inspect the full change for accidental surface area, secrets and unrelated churn. Run the smallest checks that prove the outcome after the last edit. Use qa-verify for broader or independent verification. Report evidence and gaps.
+
+## Keep commits focused and infrequent
+
+- For authorized implementation in a Git repo, default to one local commit per completed task or milestone. Wait until the work is ready and relevant checks pass. Keep related fixes, cleanup, tests and docs together. Respect requests to leave changes uncommitted. Investigation, review and suggestions alone never authorize a commit.
+- Split only for a concrete reason, such as a migration that needs its own rollback. Batch review corrections into one follow-up when practical. Skip commits for individual edits, files, test runs, status updates or elapsed time. Never rewrite history just to reduce the count.
+- Check the branch, `git status --short` and existing staged changes. Select only your paths or hunks. Inspect the exact patch to be committed and run `git diff --cached --check` on your staged changes. Preserve unrelated staged and unstaged work. If ownership overlaps and you cannot isolate it safely, leave it intact and explain. Verify the resulting commit and remaining status.
+- Follow repository rules and recent subjects for the affected paths. Otherwise use a short imperative subject naming the concrete change, ideally around 50 characters, with no trailing period. Use a prefix only where established. Keep required trailers.
+- If the reason is unclear, leave a blank line and explain the failure, constraint or trade-off in a few sentences. Skip generic praise, chat narration, file inventories, boilerplate test summaries and unsolicited attribution. A subject like `Keep sign-out working during guest sync` tells a maintainer more than `Improve auth robustness and enhance reliability`.

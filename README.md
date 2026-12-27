@@ -72,6 +72,22 @@ If your project already has instructions, keep them. Otherwise, run the commands
 
 `init` also accepts `--design`, `--decisions`, and `--solutions` for individual documents. `--claude` and `--gemini` add one-line pointers to `AGENTS.md`. Existing files are skipped unless you pass `--force`, which overwrites them.
 
+## Commits
+
+For authorized implementation, [clean-code](skills/clean-code/SKILL.md#keep-commits-focused-and-infrequent) defaults to **one local commit per completed task or milestone**. Keep related code, tests, cleanup and docs together. Split only when separate review or rollback matters. Batch review fixes into one follow-up when practical. Ask the agent to leave changes uncommitted when you want to stage them yourself. Push still requires approval.
+
+Follow the repository’s style. A short subject can stand alone. Add a body when the reason would be hard to recover from the diff.
+
+```text
+Keep sign-out working during guest sync
+
+Sync changes the guest query scope while the same account stays
+signed in. Checking the login identity lets sign-out finish without
+clearing a newer account.
+```
+
+The defaults follow [Pro Git’s guidance on logical changes](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project) and [Git’s advice on patch descriptions](https://git-scm.com/docs/SubmittingPatches). These are agent instructions. They install no Git hooks.
+
 ## Implementing and reviewing a milestone
 
 One implementation request covers the build, verification, review and in-scope corrections in the same chat.
