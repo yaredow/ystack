@@ -1,26 +1,26 @@
 # Design system
 
-Record agreed UI decisions here when the project lacks an existing design reference.
+Link to existing components and design files. Record decisions here when they have no other home.
 
-## Direction
+## Product
 
-- **Tone:** `<e.g., calm utilitarian, crisp editorial, warm playful — no generic templates>`
-- **References / inspirations:** `<concrete products or screenshots and what to borrow>`
-- **Surfaces:** `<web | mobile | both>`
+- Who uses this interface and what do they need to do most often?
+- Which screens or references should guide the design? What should carry over?
+- Which devices and input methods do we support?
 
-## Tokens
+## Shared styles
 
-- **Palette:** `bg`, `surface`, `surface-muted`, `border`, `text`, `text-muted`, `accent`, `accent-contrast`, `danger`, `warning`, `success` *(include light & dark values if both supported)*
-- **Typography:** `<display / body / mono fonts, weight rules, type scale, line-height>`
-- **Spacing & radius:** `<base grid e.g. 4px/8px, radius scale, elevation/border policy>`
-- **Motion:** `<duration/easing ranges, reduced-motion behavior>`
+- **Color** — Backgrounds, text, borders, actions and status colors for each theme
+- **Type** — Fonts, sizes, weights and line heights for headings, body text and labels
+- **Layout** — Spacing scale, widths, breakpoints and rules for grouping related controls
+- **Motion** — Transitions, timing and reduced-motion behavior
 
-## Layout & states
+## Interaction
 
-- **Navigation pattern:** `<primary structure and breakpoint/platform adaptations>`
-- **Required states for every data screen:** loading (skeleton/indicator), empty (clear action), error (recoverable message), offline/slow-network where relevant.
-- **Platform notes:** `<mobile: safe areas, 44pt+ targets, keyboard avoidance, native gestures | web: keyboard nav, focus rings, responsive widths>`
+- How do navigation and primary actions change on smaller screens?
+- What does the user see while waiting, when there is no data or when a request fails?
+- How do keyboard focus, touch targets and accessible labels work?
 
-## Anti-slop rules
+## Project conventions
 
-- `<project-specific do / don't rules — e.g., max 1 accent color per view, no nested card soup, consistent icon stroke>`
+Record specific choices and why they matter. For example, keep the total visible while editing an order so users can see the cost of each change.

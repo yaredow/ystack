@@ -1,11 +1,12 @@
-# Optional skills
+# Optional packs
 
-Enable only what you use. Packs link into global skill directories and stay out of client projects.
+Use the same installer you chose for the core skills. See the [npx commands](../README.md#optional-packs) or run `ystack pack add <name>` with the Python CLI.
 
-- `ystack pack add scope` enables project scoping and client briefs.
-- `ystack pack add find-skill` enables explicit external skill discovery.
-- `ystack pack add verify-harness` enables building and maintaining repeatable app verification harnesses.
-- `ystack pack add design-review` enables product flow, UI/UX state, anti-slop and visual review.
-- `ystack pack remove scope` removes that owned link. Use `--targets codex` to limit changes to one target.
+| Pack | When to use it |
+| --- | --- |
+| [verify-harness](verify-harness/SKILL.md) | Build or refresh repeatable checks for a running app, CLI or API. |
+| [design-review](design-review/SKILL.md) | Review a user flow, check accessibility or compare screenshots. |
+| [scope](scope/SKILL.md) | Decide what belongs in a release or write a client brief. |
+| [find-skill](find-skill/SKILL.md) | Evaluate an external skill before installing it. |
 
-For recurring domain-specific work, `ystack new-skill <name> --pack` creates a local scaffold. Give it a concrete trigger, an example of the decision it changes and a way to verify the result. Keep project architecture in project rules.
+To remove a pack, use `npx skills remove -g scope` or `ystack pack remove scope`, replacing `scope` with its name.

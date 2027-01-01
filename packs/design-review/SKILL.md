@@ -1,40 +1,28 @@
 ---
 name: design-review
-description: Use when planning or reviewing user-facing flows, product design, UI/UX states, accessibility, or before-and-after visual changes.
+description: Use when planning or reviewing user flows, UI states, accessibility or before-and-after visual changes.
 ---
 
-# Product and UI design review
+# Design review
 
-Check `docs/PRODUCT.md`, `docs/DESIGN.md` and existing UI components first so you reuse what already works. If the change has no user-facing flow or UI scope, say so and stop. A design review edits no source files unless implementation is explicitly authorized.
+Read the product brief, design rules and relevant components first. Check `docs/PRODUCT.md` and `docs/DESIGN.md` when present. Stop if there is no user-facing change. Reviews are read-only unless the user also requests implementation.
 
-## 1. Classify the surface
+## Start with the task
 
-Pick the mode by what the user's win looks like (classify hybrid pages per section):
+Identify what the user came to do. On a dashboard, trace the common action and count the steps. On a pricing page, check whether a buyer can compare costs and see what happens next. Verify claims against supplied evidence. Never invent testimonials, metrics or guarantees.
 
-- **Operate** (app UI, editors, settings, dashboards) — finish a task quickly. Calm hierarchy, scanability and minimal chrome beat decoration.
-- **Persuade** (landing, pricing, marketing) — decide and act. One clear primary action, real objections answered and supplied proof beside each claim; never invent testimonials, metrics or guarantees.
-- **Read** (docs, guides, changelogs) — understand clearly. Structure beats ornament.
-- **Experience** (galleries, media, showcases) — stay inside the work. The content owns the viewport and chrome steps back.
+For documentation, check whether readers can find the answer. In a gallery, check whether controls obscure the work. Review mixed pages section by section.
 
-## 2. Check the essentials
+## Walk through the flow
 
-Evaluate each dimension against the plan, code or rendered screens (skip none; note clean areas briefly):
+- Identify the primary action and follow it through completion. Flag competing actions or extra steps, such as a modal that repeats the previous screen.
+- Check loading, empty, error, success and partial or offline states where relevant. Can someone recover from a failed submission without retyping their work?
+- Check what changes at each screen size. Test keyboard navigation, visible focus, accessible names, contrast, touch targets and reduced motion.
+- Compare spacing, color, type and controls with existing components. Flag one-off styles, nested cards or animation when they obscure a relationship, delay a task or make text hard to read.
+- Check that labels say what will happen and that error messages explain how to recover.
 
-- **Hierarchy & flow:** If the screen could show only three things, which three? Keep one clear primary action, give each section one job and trace the user's step-by-step path.
-- **States:** Specify what the user *sees* (not backend internals) for loading, empty (context plus next action), error (recoverable), success and partial/offline states where relevant.
-- **Anti-slop & craft:** Flag stacked card soup where plain layout works, generic template grids, busy imagery behind text, modal-by-default flows, decorative shadows/glassmorphism/gradient CTAs, missing reduced-motion and jarring motion (`ease-in` on UI transitions, `scale(0)` entrances, motion on high-frequency actions). Ask: is the product unmistakable on the first screen, and would it still feel intentional with decorative shadows removed?
-- **System reuse:** Align with `docs/DESIGN.md` tokens and existing components. Flag one-off styles or duplicate controls; note a missing `docs/DESIGN.md` as a gap.
-- **Responsive & accessibility:** Intentional layout changes per viewport (not just "stack on mobile"), keyboard navigation, visible focus, screen-reader/ARIA labels, color contrast and 44px+ touch targets on mobile.
-- **Copy clarity:** Plain, specific labels and error messages naming what happens. Cut buzzwords, hedging and filler that could fit any other product.
+## Verify and report
 
-## 3. Settle open decisions
+For implemented changes, inspect rendered screens. Match the viewport, data and starting state in before-and-after screenshots. Capture the relevant area unless asked for a full page. Use existing captures or an authorized isolated worktree. Never switch branches or stash someone else's work to get a baseline.
 
-Look up facts in the repo yourself; ask the user only for product or design decisions. Group unresolved choices whose prerequisites are settled into one compact round (numbered, recommended option plus what happens if deferred) and wait before drafting fixes.
-
-## 4. Verify rendered changes
-
-For implemented UI changes, inspect actual screenshots (never claim "looks good" from code alone). Match the viewport (e.g. mobile, tablet or desktop as affected) and starting state between before and after captures, and avoid full-scroll captures unless asked. Never switch branches or stash another task's work to grab a baseline; reuse existing captures or use an isolated worktree when authorized.
-
-## Output
-
-Lead with concrete gaps: element or flow, what the user experiences if shipped unchanged and the smallest specific fix. Call out existing patterns to reuse, explicit non-goals and any unresolved decisions left pending.
+Distinguish observations from checks still needed. For each issue, name the screen, the consequence and the smallest fix. Point to components worth reusing. Group open product decisions, recommend a default and explain what depends on the answer. Resolve those decisions before drafting fixes.
