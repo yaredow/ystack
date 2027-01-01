@@ -56,6 +56,7 @@ Run `ystack list` to see what's available. Enable either [pack](packs/README.md)
 ystack pack add scope           # Define project boundaries and write client briefs
 ystack pack add find-skill      # Evaluate external skills on request
 ystack pack add verify-harness  # Build and maintain repeatable app verification harnesses
+ystack pack add design-review   # Review product flows, UI/UX states and visual changes
 ```
 
 Use `ystack pack remove scope` to disable a pack. Add `--targets codex` to limit a change to one agent.
