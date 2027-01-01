@@ -18,7 +18,7 @@ Get explicit approval for changes to authentication, permissions, privacy, billi
 
 ## Make the smallest complete change
 
-- Follow project conventions. Keep each invariant with its owner. Share a decision when callers must change together. For example, signup and invitations can share email delivery while retaining different consent rules.
+- Follow project conventions (plus `docs/DESIGN.md` for UI and `docs/SOLUTIONS.md` for prior pitfalls when present). Keep each invariant with its owner. Share a decision when callers must change together. For example, signup and invitations can share email delivery while retaining different consent rules.
 - Judge a layer by removing it mentally. If callers must reconstruct validation, ordering or recovery, it earns its place. If only forwarding disappears, consider inlining it.
 - Preserve error behavior, permissions, cleanup and side effects when simplifying. Add a dependency, option or abstraction only for a concrete need. Keep unrelated cleanup out.
 - Test through the affected interface. For fixes, show the regression test fails for the original reason and passes with the fix. Include a relevant negative case.

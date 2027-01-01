@@ -8,7 +8,7 @@ description: Use for evidence-based audits of existing behavior, architecture tr
 ## Investigate first
 
 - Discussion and audits are read-only. For a proposed change, identify the observable outcome, constraints and decisions still open.
-- Trace a representative flow through callers, policy owners, data and tests. Follow dependencies across packages. Look for contract drift, misplaced decisions and failure modes specific to this flow.
+- Trace a representative flow through callers, policy owners, data and tests (and `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/DECISIONS.md` or `docs/SOLUTIONS.md` when present). Follow dependencies across packages. Look for contract drift, misplaced decisions and failure modes specific to this flow.
 - Test suspicious claims against the reachable path. A missing permission check in a helper may be enforced upstream. Show a reachable path that avoids the guard before calling it a bypass.
 - Lead with confirmed problems. Give location or reproduction, consequence and smallest correction. Separate hypotheses and say what would settle them.
 - Resolve facts yourself. For consequential trade-offs, explain the cost, recommend an option and ask one blocking question at a time. Stop at the requested stage.
