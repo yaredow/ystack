@@ -288,13 +288,17 @@ def cmd_status(_: argparse.Namespace) -> None:
     for tname, tdir in TARGETS.items():
         if not tdir.is_dir():
             continue
-        owned = [name for base, names in ((SKILLS_DIR, core_names), (PACKS_DIR, pack_names))
-                 for name in names if (tdir / name).is_symlink()
-                 and (tdir / name).resolve() == base / name]
-        missing = sorted(core_names - set(owned))
-        installed_packs = sorted(set(owned) & pack_names)
+        present = {name for name in core_names | pack_names if (tdir / name / "SKILL.md").is_file()}
+        owned = {name for name in present if is_owned_link(tdir / name)}
+        unmanaged = present - owned
+        missing = sorted(core_names - present)
+        installed_packs = sorted(owned & pack_names)
         print(f"[{tname}] {tdir}")
-        print(f"  core:  {len(core_names) - len(missing)}/{len(core_names)} linked" + (f" (missing: {', '.join(missing)})" if missing else ""))
+        print(f"  core:  {len(core_names & owned)}/{len(core_names)} linked to this checkout")
+        if unmanaged:
+            print(f"  unmanaged: {', '.join(sorted(unmanaged))}")
+        if missing:
+            print(f"  missing: {', '.join(missing)}")
         if tname in INSTRUCTIONS:
             path = INSTRUCTIONS[tname]
             try:

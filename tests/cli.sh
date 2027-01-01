@@ -18,6 +18,26 @@ reject() {
 reject "$cli" install --targets codex,unknown
 test ! -L "$bin"
 reject "$cli" install --targets ','
+
+# Other installers copy skills into the shared directory or link to those copies.
+(
+  export HOME="$tmp/external"
+  shared="$HOME/.agents/skills"
+  mkdir -p "$shared"
+  cp -R "$root/skills/clean-code" "$root/packs/scope" "$shared/"
+  ln -s "$root/skills/milestone" "$shared/milestone"
+  ln -s "$tmp/missing" "$shared/qa-verify"
+  "$cli" status > "$tmp/status"
+  grep -q 'core:  1/.* linked' "$tmp/status"
+  grep -q 'unmanaged: clean-code, scope$' "$tmp/status"
+  grep -q 'missing: .*qa-verify' "$tmp/status"
+  if grep -q 'missing: .*clean-code' "$tmp/status"; then exit 1; fi
+  "$cli" uninstall
+  test -f "$shared/clean-code/SKILL.md"
+  test -f "$shared/scope/SKILL.md"
+  test ! -L "$shared/milestone"
+)
+
 rules="$HOME/.codex/AGENTS.md"
 mkdir -p "$skills"
 ln -s "$tmp/foreign" "$skills/clean-code"
