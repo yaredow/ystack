@@ -53,8 +53,9 @@ Keep personal instructions outside the marked ystack section. Repeat the command
 Run `ystack list` to see what's available. Enable either [pack](packs/README.md) independently.
 
 ```sh
-ystack pack add scope        # Define project boundaries and write client briefs
-ystack pack add find-skill   # Evaluate external skills on request
+ystack pack add scope           # Define project boundaries and write client briefs
+ystack pack add find-skill      # Evaluate external skills on request
+ystack pack add verify-harness  # Build and maintain repeatable app verification harnesses
 ```
 
 Use `ystack pack remove scope` to disable a pack. Add `--targets codex` to limit a change to one agent.
