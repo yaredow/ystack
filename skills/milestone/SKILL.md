@@ -23,12 +23,12 @@ Read project rules, the checkpoint, boundaries and active milestone first. Follo
 
 ## Finish the build in the same chat
 
-- Run a full qa-verify review before ending the implementation chat. When permitted, spawn a fresh read-only Codex reviewer in this chat. Give it the plan, project rules, current target and candidate SHAs. Have it inspect the complete outgoing history and diff, independently verify the exit checks and report findings with evidence. Wait for the verdict. Never create a separate user chat or ask the owner to open one.
+- Run a full qa-verify review before ending the implementation chat. When permitted, spawn a fresh read-only reviewer in this chat. Give it the plan, project rules, current target and candidate SHAs. Have it inspect the complete outgoing history and diff, independently verify the exit checks and report findings with evidence. Wait for the verdict. Never create a separate user chat or ask the owner to open one.
 - If independent review is unavailable or delegation is prohibited, perform the full review yourself and label it self-review. If the project requires independence, report that gate as outstanding. Respect explicit build-only and review-only limits.
 - Evaluate findings against the code. During an authorized build, fix confirmed in-scope defects on the same branch, add regression coverage and rerun affected checks. Commit related corrections together and separate independent fixes. Repeat review until the final tip passes against the current target or a concrete blocker remains. Recheck either revision if it moves, including after checkpoint commits.
 - End the chat with one report covering branch, base, target and tip SHAs, review type, findings and fixes, checks, skips and risks. Report **reviewed, awaiting integration** only when all required checks and review passed. Otherwise report **partial** with the blocker and next check. Builders never merge, push, close or advance.
 
 ## Integration
 
-- Only Codex may integrate the reviewed revision after required checks pass and the owner explicitly authorizes integration. Confirm push authority before pushing. Release needs separate approval.
+- Integrate the reviewed revision only when explicitly authorized after required checks pass. Confirm push authority before pushing. Release needs separate approval.
 - Verify remote ancestry before marking integrated. Retain the outcome, commit, evidence and decisions needed by dependent work. Archive only after all milestones are integrated.

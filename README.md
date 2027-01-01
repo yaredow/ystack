@@ -118,7 +118,7 @@ The builder records approval and the starting commit in the checkpoint. If inter
 
 **Limits.** If delegation is unavailable or prohibited, the builder performs a full self-review and identifies it as such. Missing required evidence or independent review leaves the milestone partial. A standalone review request remains read-only. Existing projects keep their own rules. Check older plans for explicit stop or delegation restrictions when adopting this workflow.
 
-Only Codex integrates reviewed milestones after required checks pass. **Merge, push, and release each need owner approval.** These rules guide the agent. The CLI leaves Git permissions unchanged.
+Reviewed milestones are integrated only after required checks pass and the owner authorizes integration. **Merge, push, and release each need owner approval.** These rules guide the agent. The CLI leaves Git permissions unchanged.
 
 ## Maintenance
 
