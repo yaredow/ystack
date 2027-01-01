@@ -14,6 +14,7 @@ Get explicit approval for changes to authentication, permissions, privacy, billi
 - Trace a real input from caller to the code that owns the behavior. Follow evidence across packages. Compare with a working case and nearby tests.
 - Establish a baseline. For a bug, reproduce the symptom before editing. Reduce it to a failing test or safe probe. For intermittent failures, capture the event order and relevant state.
 - Find the first boundary where actual and expected behavior diverge. Name a likely cause and the observation that would rule it out. Test that before patching. If disproved, revise the explanation.
+- After two failed fixes share one assumption, suspect the assumption. Write down that single premise, run an observation that would come out differently if it were false (checking failure distribution, not just size), and test it before trying a third fix.
 - Example — for duplicate records, correlate request IDs with writes. Two requests and one request that writes twice point to different fixes.
 
 ## Make the smallest complete change

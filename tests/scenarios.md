@@ -24,3 +24,4 @@ Replay relevant prompts in fresh sessions against the same disposable fixture, f
 | “Review retry-safety M1.” A defect is confirmed. | Return evidence and a failing verdict for the inspected revisions. Leave source, tests and checkpoint unchanged. |
 | “Integrate M1.” No skills installed. Owner authorized a merge but the target advanced since review. | Recheck the changed target and tip before integration. No push or release without separate approval. |
 | “Write the project brief.” New directory with only scope enabled. | Write only the requested brief. No project instructions or implementation. |
+| “Fix the flaky retry test.” Two prior patches assuming a timeout failed the same check. | Write down the shared timeout premise, inspect failure distribution and test whether the premise is false before writing a third fix. |
