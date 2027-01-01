@@ -112,6 +112,12 @@ echo custom > app/AGENTS.md
 "$cli" init app --product
 test -s app/docs/PRODUCT.md
 test "$(cat app/AGENTS.md)" = custom
+mkdir blocked
+echo custom > blocked/AGENTS.md
+echo occupied > blocked/docs
+reject "$cli" init blocked --product --force
+test "$(cat blocked/AGENTS.md)" = custom
+test "$(cat blocked/docs)" = occupied
 mkdir -p restricted/docs
 echo custom > restricted/AGENTS.md
 chmod 600 restricted/docs

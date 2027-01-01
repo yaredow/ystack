@@ -31,4 +31,4 @@ Read project rules, the checkpoint, boundaries and active milestone first. Follo
 ## Integration
 
 - Integrate the reviewed revision only when explicitly authorized after required checks pass. Confirm push authority before pushing. Release needs separate approval.
-- Verify remote ancestry before marking integrated. Retain the outcome, commit, evidence and decisions needed by dependent work. Archive only after all milestones are integrated.
+- Verify remote ancestry before marking integrated. Record the integrated commit, outcome, evidence and remaining decisions in the checkpoint. Report any pending verification or checkpoint update. Archive only after all milestones are integrated.

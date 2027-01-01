@@ -22,7 +22,7 @@
 - **Contract** <current behavior, intended change, failure cases and constraints>
 - **Exit check** <exact commands or runtime steps and expected result>
 
-## Handoff
+## Handoff without the milestone skill
 
 Resume preserves the recorded stage. Planning and review grant no implementation authority. An explicit owner request to implement M<n> supersedes planning-only status for that milestone alone. Resolve outstanding approval gates first.
 

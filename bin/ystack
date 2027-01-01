@@ -345,6 +345,22 @@ def cmd_pack(args: argparse.Namespace) -> None:
             print(f"[{tname}] {name} -> {remove_owned_link(tdir / name)}")
 
 
+def check_init_output(root: Path, path: Path, *, force: bool) -> None:
+    if path.parent != root:
+        check_output(root, path.parent)
+    check_output(root, path)
+    if path.exists():
+        if not path.is_file():
+            sys.exit(f"Expected regular file: {path}")
+        if force and not os.access(path, os.W_OK):
+            sys.exit(f"Cannot write to {path}")
+        return
+
+    parent = next(p for p in path.parents if p.exists())
+    if not parent.is_dir() or not os.access(parent, os.W_OK | os.X_OK):
+        sys.exit(f"Cannot create files in {parent}")
+
+
 def cmd_init(args: argparse.Namespace) -> None:
     dest = Path(args.dir).resolve()
     outputs = {dest / "AGENTS.md": read_template("AGENTS.md")}
@@ -358,22 +374,7 @@ def cmd_init(args: argparse.Namespace) -> None:
 
     # Validate the entire request before --force can replace any custom rules.
     for path in outputs:
-        if path.parent != dest:
-            check_output(dest, path.parent)
-        check_output(dest, path)
-        if path.parent.exists() and not path.parent.is_dir():
-            sys.exit(f"Expected directory: {path.parent}")
-        if path.exists():
-            if not path.is_file():
-                sys.exit(f"Expected regular file: {path}")
-            if not args.force:
-                continue
-        writable = path
-        while not writable.exists():
-            writable = writable.parent
-        mode = os.W_OK | os.X_OK if writable.is_dir() else os.W_OK
-        if not os.access(writable, mode):
-            sys.exit(f"Cannot write to {writable}")
+        check_init_output(dest, path, force=args.force)
 
     print(f"init: {dest}")
     for path, content in outputs.items():
