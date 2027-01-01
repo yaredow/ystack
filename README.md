@@ -1,78 +1,84 @@
 # ystack
 
-ystack is a set of four skills for coding agents and a small Python CLI. Install the skills once and use them across projects. Your repositories keep their own conventions, test commands, and architecture.
+Four global skills for coding agents, plus an optional Python CLI for project templates, milestone branches and skill routing.
 
-For a bug fix, the agent reproduces the failure, makes the change, and shows the same check passing. For work that spans sessions, a committed plan lets another agent pick up the next milestone without the original chat.
+## Quickstart
 
-## How it works
+**Already using `ystack install`?** Keep using the [CLI](#cli-cheat-sheet). Running `npx skills add` over it can replace your skill links.
 
-A customer places one order and gets two confirmations. Did the client retry, or did one request send two emails? Start with the question. Ask for a fix when you know which behavior to change.
-
-| Ask your agent | Skill | What it does |
-| --- | --- | --- |
-| “Why did this order send two emails?” | [`clean-code`](skills/clean-code/SKILL.md) | Traces both sends back to the request without editing files. |
-| “Fix the duplicate confirmation.” | [`clean-code`](skills/clean-code/SKILL.md) | Reproduces the bug, fixes it, and tests a normal order and a retry. |
-| “Audit retries across checkout and the email worker.” | [`audit-plan`](skills/audit-plan/SKILL.md) | Follows the flow across both components and separates confirmed problems from hypotheses. |
-| “Review the fix against main.” | [`qa-verify`](skills/qa-verify/SKILL.md) | Checks callers, reruns tests, and distinguishes regressions from existing bugs. |
-| “Resume retry-safety M1.” | [`milestone`](skills/milestone/SKILL.md) | Checks the plan, branch, and dependencies. A planning-only session stays in planning. |
-
-Routine fixes follow the project's branch policy. All four skills work without `ystack init`.
-
-## Install
-
-You'll need Git and Python 3. The [CLI](bin/ystack) uses only the Python standard library.
+For the `ystack` command and templates, choose the [full CLI install](#full-cli-install) instead. To try just the skills, run this with Git and Node.js installed.
 
 ```sh
-git clone https://github.com/yaredow/ystack.git
-cd ystack
-bin/ystack install
-bin/ystack status
+npx skills add yaredow/ystack -g
 ```
 
-The installer symlinks the CLI into `~/.local/bin` and the skills into existing agent skill directories. If it finds none, it uses `~/.agents/skills`. Keep the checkout in place. Switching branches changes which skills your agents see.
+Choose **Select All** (Space, then Enter), pick your agents and check for overwrites before confirming. Restart your agent session. The [skills installer](https://github.com/vercel-labs/skills) installs all four core skills globally without a checkout to maintain or project files to add.
 
-To choose targets explicitly, run `bin/ystack install --targets codex,claude`. Supported targets are `agents`, `codex`, `claude`, `gemini`, and `cursor`.
+### Optional packs
 
-Look for **4/4 linked** under each target you use. Make sure `~/.local/bin` is on your `PATH`, then restart your agent session.
+Run just the lines you want. The default picker lists `skills/`. Using `--skill` also searches `packs/`.
+
+```sh
+npx skills add yaredow/ystack -g --skill verify-harness
+npx skills add yaredow/ystack -g --skill design-review
+npx skills add yaredow/ystack -g --skill scope
+npx skills add yaredow/ystack -g --skill find-skill
+```
+
+If the installer offers `find-skills` (plural), that's a separate third-party skill. You can decline it.
+
+### Prompts to try
+
+| Skill | Ask your agent |
+| --- | --- |
+| [clean-code](skills/clean-code/SKILL.md) | “Why did this order send two emails?” or “Fix the duplicate confirmation.” |
+| [audit-plan](skills/audit-plan/SKILL.md) | “Audit retries across checkout and the email worker.” |
+| [qa-verify](skills/qa-verify/SKILL.md) | “Review the fix against main and rerun the tests.” |
+| [milestone](skills/milestone/SKILL.md) | “Resume M1 from docs/plans/retry-safety.md.” |
+| [verify-harness](packs/verify-harness/SKILL.md) (optional) | “Build a repeatable verification harness for checkout.” |
+| [design-review](packs/design-review/SKILL.md) (optional) | “Review the checkout design for missing states and accessibility issues.” |
+| [scope](packs/scope/SKILL.md) (optional) | “Scope the first release and write a client brief.” |
+| [find-skill](packs/find-skill/SKILL.md) (optional) | “Find and evaluate a skill for database migrations.” |
+
+## Full CLI install
+
+For templates, branch creation or global routing, install the [CLI](bin/ystack) and core skills together. This path requires Git and Python 3 and uses only the standard library.
+
+```sh
+git clone https://github.com/yaredow/ystack.git ~/.local/share/ystack && ~/.local/share/ystack/bin/ystack install
+```
+
+The CLI links `~/.local/bin/ystack` and the skills to that checkout. Keep it in place and put `~/.local/bin` on your `PATH`. Run `ystack status` and look for **4/4 linked** in each target, then restart your agent session.
+
+By default, the installer uses existing agent skill directories or falls back to `~/.agents/skills`. To choose targets, append `--targets codex,claude` to the install command. Supported targets are `agents`, `codex`, `claude`, `gemini` and `cursor`.
+
+### CLI cheat sheet
+
+| Command | What it does |
+| --- | --- |
+| `ystack list` / `ystack status` | List available skills and packs / check installed links and routing |
+| `ystack pack add scope` / `ystack pack remove scope` | Enable or disable any [pack](packs/README.md) by name |
+| `ystack install --routing --targets claude` | Add global skill instructions for one agent |
+| `ystack init` | Create [project rules](templates/AGENTS.md) in `AGENTS.md` |
+| `ystack init --product` | Also create a [product brief](templates/PRODUCT.md) in `docs/PRODUCT.md` |
+| `ystack pkg apps/api` | Add [package rules](templates/PACKAGE-AGENTS.md) to an existing directory |
+| `ystack plan retry-safety` | Create a [plan](templates/PLAN.md) in `docs/plans/retry-safety.md` |
+| `ystack start retry-safety M1 --base HEAD` | Start M1 from a clean checkout with the plan committed at HEAD |
+
+Run project commands from the project root. `init` also accepts `--design`, `--decisions` and `--solutions` for individual documents. `--claude` and `--gemini` add one-line pointers to `AGENTS.md`. Existing files are skipped unless you pass `--force`, which overwrites them.
 
 ### Optional global routing
 
 If your agent sees skill names but misses when to use them, add a short task-to-skill guide to its global instructions.
 
 ```sh
-bin/ystack install --routing --targets codex
-bin/ystack status
+ystack install --routing --targets codex
+ystack status
 ```
 
 The supported files are `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md` and `~/.gemini/GEMINI.md`. Omit `--targets` to use the usual detection. The shared `agents` and `cursor` targets receive skill links only. No project files or model settings change.
 
 Keep personal instructions outside the marked ystack section. Repeat the command after upgrading to refresh that section. A plain install leaves it alone. Restart the agent to load changes. To disable routing while keeping skills, remove the marked section. Uninstall removes it along with the target's links.
-
-### Optional skills
-
-Run `ystack list` to see what's available. Enable either [pack](packs/README.md) independently.
-
-```sh
-ystack pack add scope           # Define project boundaries and write client briefs
-ystack pack add find-skill      # Evaluate external skills on request
-ystack pack add verify-harness  # Build and maintain repeatable app verification harnesses
-ystack pack add design-review   # Review product flows, UI/UX states and visual changes
-```
-
-Use `ystack pack remove scope` to disable a pack. Add `--targets codex` to limit a change to one agent.
-
-## Project setup
-
-If your project already has instructions, keep them. Otherwise, run the commands you need from the project root.
-
-| Command | What it creates |
-| --- | --- |
-| `ystack init` | [`AGENTS.md`](templates/AGENTS.md) for project layout, commands, and contracts |
-| `ystack pkg apps/api` | [Package rules](templates/PACKAGE-AGENTS.md) in an existing `apps/api` directory |
-| `ystack init --product` | `AGENTS.md` and a [product brief](templates/PRODUCT.md) in `docs/PRODUCT.md` |
-| `ystack plan retry-safety` | A [milestone plan](templates/PLAN.md) in `docs/plans/retry-safety.md` |
-
-`init` also accepts `--design`, `--decisions`, and `--solutions` for individual documents. `--claude` and `--gemini` add one-line pointers to `AGENTS.md`. Existing files are skipped unless you pass `--force`, which overwrites them.
 
 ## Commits
 
@@ -125,7 +131,7 @@ Reviewed milestones are integrated only after required checks pass and the owner
 ## Maintenance
 
 <details>
-<summary>Upgrade from V1, move the checkout, or uninstall</summary>
+<summary>Full CLI — upgrade from V1, move the checkout, or uninstall</summary>
 
 Run `bin/ystack install` again on the same targets to remove obsolete V1 links for `scope` and `find-skill`. Enable either as a pack if you still use it. Existing project files stay untouched, so check older project rules for outdated skill and branch instructions.
 
