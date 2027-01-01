@@ -14,8 +14,8 @@ Get explicit approval for changes to authentication, permissions, privacy, billi
 - Trace a real input from caller to the code that owns the behavior. Follow evidence across packages. Compare with a working case and nearby tests.
 - Establish a baseline. For a bug, reproduce the symptom before editing. Reduce it to a failing test or safe probe. For intermittent failures, capture the event order and relevant state.
 - Find the first boundary where actual and expected behavior diverge. Name a likely cause and the observation that would rule it out. Test that before patching. If disproved, revise the explanation.
-- After two failed fixes share one assumption, suspect the assumption. Write down that single premise, run an observation that would come out differently if it were false (checking failure distribution, not just size), and test it before trying a third fix.
-- Example — for duplicate records, correlate request IDs with writes. Two requests and one request that writes twice point to different fixes.
+- If two failed fixes rely on the same assumption, write it down and test it before trying a third. For example, if increasing a timeout twice failed, check which requests fail and when. Immediate failures point elsewhere.
+- For duplicate records, match request IDs to writes. Two requests and one request that writes twice point to different fixes.
 
 ## Make the smallest complete change
 
@@ -27,9 +27,10 @@ Get explicit approval for changes to authentication, permissions, privacy, billi
 
 ## Commit by reviewable change
 
-- For authorized implementation, commit locally when a meaningful change is ready to review and its relevant checks pass. A milestone can contain several commits. Use no count, time or line target. Respect requests to leave work uncommitted. Investigation, review and suggestions alone never authorize a commit.
-- Ask what a reviewer should be able to accept or revert on its own. Split separate behaviors, independently useful refactors and distinct rollback steps. Keep each commit working, with its regression tests and necessary docs. If splitting would leave broken code or separate a fix from its proof, keep those edits together.
-- Apply the same judgment to review fixes. Group related findings. Skip commits for individual edits, files, test runs and progress updates. Never rewrite history just to reduce the count.
-- Check the branch, `git status --short` and existing staged changes. Select only your paths or hunks. Inspect the exact patch to be committed and run `git diff --cached --check` on your staged changes. Preserve unrelated staged and unstaged work. If ownership overlaps and you cannot isolate it safely, leave it intact and explain. Verify the resulting commit and remaining status.
-- Follow repository rules and recent subjects for the affected paths. Otherwise use a short imperative subject naming the concrete change, ideally around 50 characters, with no trailing period. Use a prefix only where established. Keep required trailers.
-- If the reason is unclear, leave a blank line and explain the failure, constraint or trade-off in a few sentences. Skip generic praise, chat narration, file inventories, boilerplate test summaries and unsolicited attribution. A subject like `Keep sign-out working during guest sync` tells a maintainer more than `Improve auth robustness and enhance reliability`.
+Commit verified implementation work locally unless asked to leave it uncommitted. Investigation and review alone never authorize a commit.
+
+- Group changes a reviewer would accept or revert together. Keep a fix with its tests and docs. Split independent fixes, refactors or rollback steps when each commit still works on its own. Apply the same rule to review fixes.
+- A milestone can span several commits. Skip progress commits and never rewrite history just to reduce the count.
+- Check the branch, `git status --short` and the staged diff. Stage only your paths or hunks. If your changes overlap someone else's work and you can't safely separate them, leave the index intact and explain.
+- Inspect the exact patch and run `git diff --cached --check`. After committing, verify the commit and remaining status.
+- Follow project conventions, recent subjects and required trailers. Otherwise use a short imperative subject without a trailing period, such as `Keep sign-out working during guest sync`. Explain the reason in the body when the diff alone leaves it unclear.
